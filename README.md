@@ -18,7 +18,7 @@ A terminal + mobile novel reader and downloader with a pluggable scraper archite
 </p>
 
 ![menu](https://img.shields.io/badge/built%20with-Textual-blue)
-![python](https://img.shields.io/badge/python-3.9%2B-blue)
+![python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
 ---
@@ -76,16 +76,52 @@ New sources implement the same interface and register a key — no frontend chan
 
 ## Installation
 
-### From PyPI
+### With pip (PyPI)
 
-Requires **Python 3.10+**.
+Requires **Python 3.10+**. Install into a virtual environment: it keeps the
+generic top-level modules (`core`, `tui`, `gui`, `sources`) from colliding with
+unrelated packages and makes upgrading/removing the app self-contained.
 
 ```bash
-pip install novelfetch              # terminal app (TUI)
-novelfetch-tui
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+python -m pip install --upgrade pip
+```
 
-pip install "novelfetch[gui]"       # + KivyMD desktop GUI
+**Terminal app (installed by default):**
+
+```bash
+pip install novelfetch
+novelfetch-tui
+```
+
+**Desktop GUI (optional KivyMD frontend):**
+
+```bash
+pip install "novelfetch[gui]"
 novelfetch-gui
+```
+
+The quotes around `[gui]` are required in zsh/bash so the shell doesn't try to
+glob the extra name.
+
+**Everyday pip commands:**
+
+```bash
+pip show novelfetch                      # installed version and location
+pip install "novelfetch==2.0.9"          # pin a specific release
+pip install --upgrade novelfetch         # upgrade the TUI
+pip install --upgrade "novelfetch[gui]"  # upgrade the TUI + GUI deps
+pip uninstall novelfetch                 # remove NovelFetch
+```
+
+`pip uninstall` only removes the `novelfetch` package; dependencies that other
+packages also use stay installed. To track a single unpinned install, `pipx`
+works well for the TUI:
+
+```bash
+pipx install novelfetch
+novelfetch-tui
 ```
 
 The TUI is the primary frontend, so its dependencies (`textual`, `curl_cffi`) are
@@ -93,12 +129,9 @@ installed by default and `pip install novelfetch` works out of the box. The Kivy
 GUI is opt-in because it pulls in Kivy — use the `[gui]` extra for the desktop
 frontend, or the APK for Android.
 
-Note that installing puts the top-level modules `core`, `tui`, `gui`, and `sources`
-in `site-packages`. They are generic names and can collide with unrelated packages;
-if you hit an import conflict, install into a dedicated virtualenv.
-
 User data (novels, reading progress, settings) lives in `~/.novelfetch`, or
-`$NOVELFETCH_DATA_DIR` if you set it.
+`$NOVELFETCH_DATA_DIR` if you set it. It is kept across upgrades and is not
+removed by `pip uninstall`.
 
 ### From source
 
@@ -213,6 +246,9 @@ make format             # Auto-format code
 | `make bump-release VERSION=x.y.z` | Bump version in pyproject.toml + buildozer.spec |
 | `make pkg` | Build the wheel + sdist into `dist/` and check their metadata |
 | `make pkg-publish` | Upload `dist/*` to PyPI (manual fallback for the publish workflow) |
+
+See [docs/RELEASING.md](docs/RELEASING.md) for the version bump, tag, and PyPI
+publish runbook.
 
 ### Development Tools
 

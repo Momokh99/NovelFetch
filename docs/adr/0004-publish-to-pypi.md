@@ -72,3 +72,14 @@ means a source silently stops working rather than the install staying small.
   being configured as trusted publishers on the matching PyPI accounts. That is
   manual, one-time, and undocumented anywhere except the workflow's own header
   comment and this ADR.
+
+## Update (2026-10-31): 2.0.9 published, collapsed to one step
+
+`2.0.9` was published to PyPI through the `pypi` environment. With the trusted
+publisher proven, tag pushes now publish straight to PyPI, collapsing the release
+back to one step. A manual dispatch with `repository=testpypi` remains available as
+an on-demand rehearsal, so the two consequences above about two-step releases
+and undocumented setup no longer apply.
+
+The one-time PyPI/TestPyPI publisher fields and the release runbook now live in
+[`docs/RELEASING.md`](../RELEASING.md).
