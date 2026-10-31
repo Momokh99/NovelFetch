@@ -56,8 +56,9 @@ dev = [
 Repository = "https://github.com/Momokh99/NovelFetch"
 
 [project.scripts]
+novelfetch = "tui.main:main"
 novelfetch-tui = "tui.main:main"
-novelfetch-gui = "gui.main:main"
+novelfetch-gui = "gui.launcher:main"
 
 [tool.setuptools.packages.find]
 include = ["core*", "sources*", "tui*", "gui*"]

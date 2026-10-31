@@ -82,8 +82,17 @@ jobs:
           # wheel. See packaging/smoke_check.py.
           cd /tmp
           /tmp/novelfetch-venv/bin/python "$GITHUB_WORKSPACE/packaging/smoke_check.py"
+          test -x /tmp/novelfetch-venv/bin/novelfetch
           test -x /tmp/novelfetch-venv/bin/novelfetch-tui
-          echo "wheel installs and imports cleanly"
+          # Without the [gui] extra the GUI entry point must fail with the
+          # install hint, not a Kivy traceback.
+          set +e
+          gui_out="$(/tmp/novelfetch-venv/bin/novelfetch-gui 2>&1)"
+          gui_code=$?
+          set -e
+          test "$gui_code" -eq 1
+          printf '%s\n' "$gui_out" | grep -q 'novelfetch\[gui\]'
+          echo "wheel installs, imports cleanly, and the GUI hint works"
 
       - name: Upload wheel + sdist
         uses: actions/upload-artifact@v4

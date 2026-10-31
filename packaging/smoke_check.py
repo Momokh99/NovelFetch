@@ -20,6 +20,7 @@ Two things it is careful about:
 """
 
 import sys
+from importlib.metadata import PackageNotFoundError, distribution
 from pathlib import Path
 
 EXPECTED_SOURCES = {
@@ -35,6 +36,8 @@ EXPECTED_SOURCES = {
     "scribblehub",
     "wuxiaspot",
 }
+
+EXPECTED_SCRIPTS = {"novelfetch", "novelfetch-tui", "novelfetch-gui"}
 
 
 def main() -> int:
@@ -63,7 +66,32 @@ def main() -> int:
         print(f"smoke check failed: missing package data: {missing}", file=sys.stderr)
         return 1
 
-    print(f"smoke check ok: {len(got)} sources registered, package data present")
+    try:
+        installed = distribution("novelfetch")
+    except PackageNotFoundError:
+        print(
+            "smoke check failed: novelfetch is not installed in this interpreter",
+            file=sys.stderr,
+        )
+        return 1
+
+    scripts = {
+        entry.name
+        for entry in installed.entry_points
+        if entry.group == "console_scripts"
+    }
+    if scripts != EXPECTED_SCRIPTS:
+        print(
+            f"smoke check failed: console scripts are {sorted(scripts)}, "
+            f"expected {sorted(EXPECTED_SCRIPTS)}",
+            file=sys.stderr,
+        )
+        return 1
+
+    print(
+        f"smoke check ok: {len(got)} sources registered, package data present, "
+        f"{len(scripts)} console scripts"
+    )
     return 0
 
 

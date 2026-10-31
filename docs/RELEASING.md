@@ -58,15 +58,25 @@ make bump-release VERSION=X.Y.Z
 ## Rehearse on TestPyPI (optional)
 
 PyPI versions are immutable, so rehearse an upload on TestPyPI first when the
-packaging changed:
+packaging changed. Do this **after pushing the bump commit to `main` but before
+pushing the tag** — tag pushes go straight to production PyPI and cannot be
+rehearsed afterwards:
 
 ```bash
-gh workflow run pypi-publish.yml --ref vX.Y.Z -f repository=testpypi
+git push origin main                     # bump commit only
+gh workflow run pypi-publish.yml --ref main -f repository=testpypi
 ```
 
-Or use **Actions → Publish to PyPI → Run workflow**, select the `vX.Y.Z` tag, and
-set **Target index** to `testpypi`. A dispatch does not move the tag; it only
-re-runs the upload for that ref. Tag pushes always target production PyPI.
+Or use **Actions → Publish to PyPI → Run workflow**, select `main`, and set
+**Target index** to `testpypi`. A dispatch does not move the tag; it builds and
+uploads the selected ref. Once TestPyPI looks right, push the tag:
+
+```bash
+git push origin vX.Y.Z
+```
+
+If `main` has advanced past the release commit, rehearse from a temporary
+branch at that commit instead.
 
 TestPyPI only hosts `novelfetch` itself, not its dependencies, so install with
 the real index as a fallback:
@@ -82,8 +92,12 @@ pip install --index-url https://test.pypi.org/simple/ \
 python -m venv /tmp/nf-verify
 /tmp/nf-verify/bin/pip install novelfetch==X.Y.Z
 cd /tmp && /tmp/nf-verify/bin/python /path/to/NovelFetch/packaging/smoke_check.py
-/tmp/nf-verify/bin/novelfetch-tui
+/tmp/nf-verify/bin/novelfetch              # TUI (alias of novelfetch-tui)
+/tmp/nf-verify/bin/novelfetch-gui          # without [gui]: exit 1 + install hint
 ```
+
+`smoke_check.py` also asserts that the wheel installs all three console scripts
+(`novelfetch`, `novelfetch-tui`, `novelfetch-gui`).
 
 Also check <https://pypi.org/project/novelfetch/> renders the README and lists
 the wheel/sdist. `packaging/smoke_check.py` must be run from outside the repo

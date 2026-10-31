@@ -92,8 +92,11 @@ python -m pip install --upgrade pip
 
 ```bash
 pip install novelfetch
-novelfetch-tui
+novelfetch          # same as novelfetch-tui
 ```
+
+`novelfetch` and `novelfetch-tui` are both installed and launch the same
+terminal app; use whichever you prefer.
 
 **Desktop GUI (optional KivyMD frontend):**
 
@@ -121,7 +124,7 @@ works well for the TUI:
 
 ```bash
 pipx install novelfetch
-novelfetch-tui
+novelfetch
 ```
 
 The TUI is the primary frontend, so its dependencies (`textual`, `curl_cffi`) are
@@ -132,6 +135,12 @@ frontend, or the APK for Android.
 User data (novels, reading progress, settings) lives in `~/.novelfetch`, or
 `$NOVELFETCH_DATA_DIR` if you set it. It is kept across upgrades and is not
 removed by `pip uninstall`.
+
+**Troubleshooting `novelfetch-gui`:** the GUI is not installed by default.
+`novelfetch-gui` prints an install hint when Kivy is missing — install
+`"novelfetch[gui]"`. On Arch Linux with Python 3.14 there is no Kivy wheel, so
+install `python-kivy`/`python-pygame` and create the venv with
+`--system-site-packages` (see `gui/requirements.txt`).
 
 ### From source
 
