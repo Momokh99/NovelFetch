@@ -1,7 +1,6 @@
 """Library persistence store — owns all file operations under novels/.
 
-This module replaces the former scattered implementation in
-gui/screens/utils.py and core/progress.py. Every function accepts an
+Every function accepts an
 optional ``base_dir`` parameter; when omitted it defaults to the process
 working directory (matching the historic CWD-relative behaviour so
 existing callers and tests continue to work unchanged).

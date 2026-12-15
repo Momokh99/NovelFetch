@@ -1,11 +1,5 @@
 """Download orchestrator — shared by both GUI and TUI.
 
-This module replaces the duplicated download logic that previously lived in
-:mod:`gui.screens.utils` (``_download_novel``) and :mod:`tui.download`
-(``DownloadProgressScreen._download_all``).  It owns the concurrent
-semaphore, chapter‑by‑chapter orchestration, progress reporting, and the
-final metadata/cover write‑back.
-
 The public API is a single async function:
 
     await download(source, qualified_slug, chapters, title, ...)
