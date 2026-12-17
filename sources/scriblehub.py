@@ -37,7 +37,11 @@ class ScribbleHubSource(Source):
         url: str,
         data: dict | None = None,
         params: dict | None = None,
+        headers: dict[str, str] | None = None,
     ):
+        merged_headers = dict(ScribbleHubSource._headers)
+        if headers:
+            merged_headers.update(headers)
         # curl_cffi is a compiled AAPI extension that python-for-android cannot
         # cross-build reliably. Import lazily so the module (and the whole app)
         # still imports when it is unavailable; requests fall back to plain
@@ -47,9 +51,11 @@ class ScribbleHubSource(Source):
         except (ImportError, OSError):
             client = self._get_httpx_client()
             if data:
-                resp = await client.post(url, data=data, params=params)
+                resp = await client.post(
+                    url, data=data, params=params, headers=merged_headers
+                )
             else:
-                resp = await client.get(url, params=params)
+                resp = await client.get(url, params=params, headers=merged_headers)
             if resp.status_code in (403, 429) or "Just a moment" in resp.text:
                 self._blocked = True
             return resp
@@ -61,7 +67,7 @@ class ScribbleHubSource(Source):
                     data=data,
                     params=params,
                     impersonate="chrome120",
-                    headers=ScribbleHubSource._headers,
+                    headers=merged_headers,
                 )
             )
         else:
@@ -70,7 +76,7 @@ class ScribbleHubSource(Source):
                     url,
                     params=params,
                     impersonate="chrome120",
-                    headers=ScribbleHubSource._headers,
+                    headers=merged_headers,
                 )
             )
         if response.status_code in (403, 429) or "Just a moment" in response.text:
@@ -139,7 +145,7 @@ class ScribbleHubSource(Source):
         # _fetch flags Cloudflare (403/429) on self._blocked before returning.
         # Raising on those would take the callers' `error is not None` branch
         # ahead of their `blocked` branch, hiding the "blocked by anti-bot
-        # protection" message behind a generic connection warning — so a
+        # protection" message behind a generic connection warning, so a
         # flagged 403/429 is returned as-is while every other status raises.
         blocked = self._blocked and response.status_code in (403, 429)
         if not blocked:
@@ -192,12 +198,14 @@ class ScribbleHubSource(Source):
         novels = self.extract_novel_rows(soup)
         total_pages = _MAX_SEARCH_PAGES
         if not novels:
-            total_pages = max(1, page - 1)  # empty page → went past the last real page
+            total_pages = max(1, page - 1)  # empty page means we went past the last real page
         return novels, total_pages
 
     async def read_chapter(self, url: str) -> list[str] | None:
         soup = await self.fetch_url(url)
-        content = soup.select_one("#chp_raw")
+        # The chapter body used to be id="chp_raw" and is now class="chp_raw";
+        # accept either so both layouts parse.
+        content = soup.select_one("#chp_raw, .chp_raw")
         if not content:
             return None
         return [p.get_text(strip=True) for p in content.find_all("p")]
@@ -218,20 +226,15 @@ class ScribbleHubSource(Source):
 
     async def fetch_chapters(self, slug: str) -> list[dict]:
         url = f"https://www.scribblehub.com/series/{slug}/"
-        soup = await self.fetch_url(url)
-        mypostid_input = soup.select_one("input#mypostid")
-        if not mypostid_input:
-            return []
-        mypostid = mypostid_input.get("value", "")
-        ajax_url = "https://www.scribblehub.com/wp-admin/admin-ajax.php"
-        response = await self._fetch(
-            ajax_url,
-            data={
-                "action": "wi_getreleases_pagination",
-                "pagenum": -1,
-                "mypostid": mypostid,
-            },
-        )
+        # The series page only renders the latest 15 chapters by default.
+        # The "Show all chapters" dropdown works by setting the `toc_show`
+        # cookie and reloading, which asks the server for the full table of
+        # contents in one response.  (The old admin-ajax.php endpoint is now
+        # blocked by Cloudflare's WAF, and ?toc=N is blocked too.)
+        response = await self._fetch(url, headers={"Cookie": "toc_show=9999"})
+        blocked = self._blocked and response.status_code in (403, 429)
+        if not blocked:
+            response.raise_for_status()
         chapter_soup = await parse_html(response.text)
         chapters = []
         links = chapter_soup.select(".toc_ol a.toc_a")

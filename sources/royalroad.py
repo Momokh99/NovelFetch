@@ -1,16 +1,25 @@
+import asyncio
 import urllib.parse
 
 from bs4 import BeautifulSoup
 
-from core.http_client import fetch_soup, get_client
+from core.http_client import fetch_soup, get_client, parse_html
 from sources.base import Source
 
 
 class RoyalRoadSource(Source):
     BASE_URL = "https://www.royalroad.com"
+    _headers = {
+        "Referer": "https://www.royalroad.com/",
+    }
 
     def __init__(self):
         self._client = get_client()
+        self._blocked: bool = False
+
+    @property
+    def blocked(self) -> bool:
+        return self._blocked
 
     @property
     def name(self) -> str:
@@ -62,7 +71,29 @@ class RoyalRoadSource(Source):
         }
 
     async def fetch_url(self, url: str, params: dict | None = None) -> BeautifulSoup:
-        return await fetch_soup(self._client, url, params=params)
+        # RoyalRoad sits behind Cloudflare's browser challenge, which rejects
+        # plain httpx requests with a 403 "Just a moment..." page.  Use
+        # curl_cffi's browser impersonation when it is available (desktop),
+        # and fall back to httpx elsewhere (e.g. Android, where the compiled
+        # curl_cffi extension is not bundled).
+        try:
+            from curl_cffi import requests as curl_requests
+        except (ImportError, OSError):
+            return await fetch_soup(self._client, url, params=params)
+
+        response = await asyncio.to_thread(
+            lambda: curl_requests.get(
+                url,
+                params=params,
+                impersonate="chrome120",
+                headers=RoyalRoadSource._headers,
+            )
+        )
+        if response.status_code in (403, 429) or "Just a moment" in response.text:
+            self._blocked = True
+            return await parse_html(response.text)
+        response.raise_for_status()
+        return await parse_html(response.text)
 
     def parse_slug(self, url: str) -> str | None:
         o = urllib.parse.urlparse(url)
