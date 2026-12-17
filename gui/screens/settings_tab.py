@@ -214,7 +214,7 @@ class SettingsTab(MDScreen):
         self._refresh()
         app = MDApp.get_running_app()
         if hasattr(app.root, "homescreen_library_refresh"):
-            # Disk didn't change — force the Home tab to apply the new layout.
+            # Disk didn't change, so force the Home tab to apply the new layout.
             app.root.homescreen_library_refresh(force=True)
         self._notify(f"Home layout: {_home_layout_label(key)}")
 

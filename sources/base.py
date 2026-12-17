@@ -7,9 +7,9 @@ from bs4 import BeautifulSoup
 def chapter_count_from_text(text: str) -> int:
     """Parse an "N Chapters" figure out of a page's text; 0 when absent.
 
-    A novel's own page states its length ("2334 Chapters"), which is what
-    lets the chapter list be answered from one request instead of a download —
-    see ``Source.fetch_chapter_count``.
+    A novel's own page states its length ("2334 Chapters"), so the chapter
+    list can be answered from one request instead of a download. See
+    ``Source.fetch_chapter_count``.
     """
     match = re.search(r"(\d[\d,]*)\s+Chapters", text, re.IGNORECASE)
     return int(match.group(1).replace(",", "")) if match else 0

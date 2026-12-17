@@ -5,7 +5,7 @@ description: Create distributable Python packages with proper project structure,
 
 # Python Packaging
 
-Comprehensive guide to creating, structuring, and distributing Python packages using modern packaging tools, pyproject.toml, and publishing to PyPI.
+Guide to creating, structuring, and distributing Python packages with modern packaging tools, pyproject.toml, and PyPI publishing.
 
 ## When to Use This Skill
 

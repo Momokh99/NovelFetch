@@ -1,4 +1,4 @@
-# python-type-safety — detailed worked examples
+# Worked examples for python-type-safety
 
 ## Advanced Patterns
 

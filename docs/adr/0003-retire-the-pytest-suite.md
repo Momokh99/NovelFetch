@@ -22,7 +22,7 @@ refactor and a silent regression, but it was also:
   decided against live sites, not fixtures: NovelFire's chapter counting, the
   NovelPhoenix selectors, and the real browse/search pagination were all settled
   by probing the live HTML. The offline tests could only ever assert that a
-  hand-written fixture still parses — they could not tell whether the site had
+  hand-written fixture still parses. They could not tell whether the site had
   changed.
 
 The maintainer chose to ship without the suite rather than keep spending on it.
@@ -40,7 +40,7 @@ Remove the test suite and every piece of configuration wired to it:
   `pytest pytest-cov` install in `setup-android`, and `.pytest_cache/` from
   `clean`.
 - `.github/workflows/python-package.yml`: remove the `Test with pytest` step and
-  the `pytest` install. This one is load-bearing — a bare `pytest` with no
+  the `pytest` install. The install matters because a bare `pytest` with no
   `testpaths` collects nothing and exits 4, which fails the build.
 
 Lint and type checking are unaffected: `make lint` still runs ruff, mypy and
@@ -57,7 +57,7 @@ pyright, and `make format-check` still runs ruff format.
 - **Correctness evidence shifts to live verification.** Source changes must be
   checked against the real site; a fixture can drift from the site indefinitely
   without anyone noticing.
-- Adding tests back is not a reversal of this decision. If a suite returns, it
-  should be scoped to what live probing cannot cover — pure logic such as EPUB
-  spine generation or translation — and the CI `Test with pytest` step has to come
-  back with it.
+- Adding tests back is not a reversal of this decision. If a suite returns, scope
+  it to what live probing cannot cover: pure logic such as EPUB spine
+  generation or translation. The CI `Test with pytest` step has to come back
+  with it.

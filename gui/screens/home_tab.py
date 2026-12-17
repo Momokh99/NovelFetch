@@ -517,7 +517,7 @@ class HomeTab(MDScreen):
         self._library: list[dict] = []  # last entries passed to _build_library
         self._slug_to_card: dict[
             str, object
-        ] = {}  # slug → card widget for O(1) selection
+        ] = {}  # slug to card widget for O(1) selection
 
         # ----- batch download state -----
         self._batch_active = False
@@ -547,7 +547,7 @@ class HomeTab(MDScreen):
         self._set_panel_state("picking")
 
         # current_source is set in App.on_start(), AFTER build(). A zero-delay
-        # Clock callback fires on the first frame — after on_start has run.
+        # Clock callback fires on the first frame, after on_start has run.
         Clock.schedule_once(lambda dt: self.refresh_library(), 0)
 
     # ---------- library ----------
@@ -805,8 +805,8 @@ class HomeTab(MDScreen):
 
         Downloaded novels open instantly from local files; novels that were
         read online fall back to a cached online chapter list (the reader
-        loads whichever is available: translated → English → network). The
-        chapter list opens only when nothing usable is found."""
+        loads whichever is available: translated, then English, then the
+        network). The chapter list opens only when nothing usable is found."""
         chapters = _local_chapters(slug)
         if chapters and last is not None and 0 <= last < len(chapters):
             self._goto_reader(slug, title, chapters, last)
@@ -881,8 +881,8 @@ class HomeTab(MDScreen):
         return cbox
 
     def _grid_card(self, n, cols=0):
-        """Bare-cover grid tile: cover with centered title below (no elevation,
-        no card box — the Mihon comfortable-grid look)."""
+        """Bare-cover grid tile: cover with centered title below (no elevation
+        and no card box, matching the Mihon comfortable-grid look)."""
         slug = n["slug"]
         meta = _read_meta(slug)
         title = meta.get("title") or n["title"]
@@ -948,7 +948,7 @@ class HomeTab(MDScreen):
             count = meta.get("chapters") or n["count"]
             sub = f"{count} chapters"
             if last is not None:
-                sub += f" · Last: Ch. {last + 1}"  # +1: index -> human number
+                sub += f" · Last: Ch. {last + 1}"  # +1: index to human number
 
         cover = os.path.join("novels", slug, meta["cover"]) if meta.get("cover") else ""
 
@@ -1145,7 +1145,7 @@ class HomeTab(MDScreen):
     # ---------- library actions ----------
 
     def _open_library_novel(self, slug, title, cover):
-        # Tap a library row -> the chapter list. Online chapters when
+        # Tap a library row to open the chapter list. Online chapters when
         # reachable (cached for speed); downloaded files as an offline fallback.
         source = _get_source(slug)
         raw_slug = slug.split(":", 1)[-1] if ":" in slug else slug
@@ -1218,7 +1218,7 @@ class HomeTab(MDScreen):
         self.sel_download.opacity = 0.4 if n == 0 else 1
 
     def _apply_selection_card(self, slug):
-        """Update a single card's selection badge — O(1) via the slug index."""
+        """Update a single card's selection badge in O(1) via the slug index."""
         card = self._slug_to_card.get(slug)
         if card is not None:
             badge = getattr(card, "_sel_badge", None)
@@ -1226,7 +1226,7 @@ class HomeTab(MDScreen):
                 badge.selected = slug in self._selected
 
     def _refresh_card_selection(self):
-        """Refresh every card's selection badge — O(n) over the slug index."""
+        """Refresh every card's selection badge in O(n) over the slug index."""
         for slug, card in self._slug_to_card.items():
             badge = getattr(card, "_sel_badge", None)
             if badge is not None:
@@ -1518,7 +1518,7 @@ class HomeTab(MDScreen):
             return
         self.ids.batch_bar.max = max(len(subset), 1)
         self.ids.batch_bar.value = 0
-        self.ids.batch_status.text = f"0/{len(subset)} — 0 saved" + (
+        self.ids.batch_status.text = f"0/{len(subset)}, 0 saved" + (
             " (translated)" if translate else ""
         )
         self._set_panel_state("progress")
@@ -1545,7 +1545,7 @@ class HomeTab(MDScreen):
     def _set_batch_progress(self, done, saved):
         self.ids.batch_bar.value = min(done, self.ids.batch_bar.max)
         self.ids.batch_status.text = (
-            f"{done}/{int(self.ids.batch_bar.max)} — {saved} saved"
+            f"{done}/{int(self.ids.batch_bar.max)}, {saved} saved"
         )
 
     def _on_novel_done(self, desc, result, error):

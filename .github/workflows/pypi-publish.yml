@@ -111,7 +111,7 @@ jobs:
       id-token: write
     env:
       # The action defaults to upload.pypi.org, so the index has to be chosen
-      # explicitly — `environment` only picks which publisher PyPI consults, it
+      # explicitly. `environment` only picks which publisher PyPI consults, it
       # does not redirect the upload. Tag pushes (no inputs) go to production
       # PyPI; a dispatch with repository=testpypi rehearses on TestPyPI.
       TARGET_URL: ${{ inputs.repository == 'testpypi' && 'https://test.pypi.org/legacy/' || 'https://upload.pypi.org/legacy/' }}

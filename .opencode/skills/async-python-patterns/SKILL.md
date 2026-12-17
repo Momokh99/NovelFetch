@@ -5,7 +5,7 @@ description: Master Python asyncio, concurrent programming, and async/await patt
 
 # Async Python Patterns
 
-Comprehensive guidance for implementing asynchronous Python applications using asyncio, concurrent programming patterns, and async/await for building high-performance, non-blocking systems.
+Guidance for implementing asynchronous Python applications with asyncio, concurrent programming patterns, and async/await.
 
 ## When to Use This Skill
 

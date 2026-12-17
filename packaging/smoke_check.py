@@ -13,7 +13,7 @@ Two things it is careful about:
   `tui`/`sources`) is what gets added and the imports resolve to the installed
   package. Running `python -c "..."` from the repo root instead puts the repo
   first on sys.path and silently checks the source checkout rather than the
-  wheel — a check that cannot fail.
+  wheel. That is a check that cannot fail.
 * **No dependency on extras.** The TUI dependencies are mandatory, so a bare
   install has to import cleanly. Importing `gui` is deliberately not attempted:
   it needs the `gui` extra and opens a window.

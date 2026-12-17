@@ -8,7 +8,7 @@ from kivymd.uix.navigationbar import (
     MDNavigationItemLabel,
 )
 
-import gui.screens.topbar  # noqa: F401  — registers TopBar in the Factory for KV
+import gui.screens.topbar  # noqa: F401; registers TopBar in the Factory for KV
 from core.progress import progress
 from gui.screens.chapter_list import ChapterListScreen
 from gui.screens.download_dialog import DownloadProgressScreen
@@ -37,7 +37,7 @@ class MainScreen(BoxLayout):
         self.update_tab = UpdateTab()
         self.history_tab = HistoryTab()
 
-        self._nav_items = {}  # MDNavigationItem -> screen name (object identity; immune to label renames)
+        self._nav_items = {}  # MDNavigationItem to screen name (object identity; immune to label renames)
 
         def _add_tab(content, name, label, icon):
             content.name = name

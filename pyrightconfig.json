@@ -1,6 +1,6 @@
 {
   // android_env  = GUI runtime (kivy 2.3.1, kivymd 2.0.0, httpx).
-  //                kivy is installed system-wide → extraPaths points to /usr/lib/python3.14/site-packages.
+  //                kivy is installed system-wide, so extraPaths points to /usr/lib/python3.14/site-packages.
   // myenv        = TUI + tooling env (textual 8.2.7, curl_cffi, ruff, mypy, pyright).
   //                myenv/bin/pyright is what `make lint` invokes.
   // GUI logic is suppressed for kivy attribute noise; per-file directives

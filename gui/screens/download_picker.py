@@ -18,9 +18,9 @@ _CODE_TO_LABEL = {v: k for k, v in LANGUAGES.items()}
 
 
 class DownloadPickerScreen(MDScreen):
-    """Mini-screen for choosing which chapters to download.  Two sections:
-    Original (English) and Translated — each offering next 5/10/25, unread,
-    and all.  A language selector row at the top controls the target
+    """Mini-screen for choosing which chapters to download. Two sections:
+    Original (English) and Translated. Each offers next 5/10/25, unread,
+    and all. A language selector row at the top controls the target
     language for translated downloads.
 
     Launched from ChapterListScreen via goto("download_picker", ...)."""
@@ -186,7 +186,7 @@ class DownloadPickerScreen(MDScreen):
         self._lang_label_update()
         lang_label = _CODE_TO_LABEL.get(code, code)
         if self._tr_section_label is not None:
-            # Update only the header text — avoids a full widget clear+rebuild flash.
+            # Update only the header text to avoid a full widget clear+rebuild flash.
             self._tr_section_label.text = f"Translated ({lang_label})"
         else:
             self._rebuild()

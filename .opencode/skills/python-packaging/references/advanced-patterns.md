@@ -1,4 +1,4 @@
-# Python Packaging — Advanced Reference
+# Python packaging advanced reference
 
 Advanced packaging patterns including data files, namespace packages, C extensions, version management, testing installation, documentation templates, and distribution workflows.
 

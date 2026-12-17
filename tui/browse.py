@@ -128,7 +128,7 @@ class SearchScreen(Screen):
         if not visible:
             pi.update("No novels found")
         elif self._total_pages > 1:
-            pi.update(f"{len(visible)} results — Page {self._page}/{self._total_pages}")
+            pi.update(f"{len(visible)} results, Page {self._page}/{self._total_pages}")
         else:
             pi.update(f"{len(visible)} results")
 

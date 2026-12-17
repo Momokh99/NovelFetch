@@ -45,7 +45,7 @@ class ChapterListScreen(MDScreen):
         self._selected: set[int] = set()
         self._seen: set[int] = set()
         self._downloaded: set[int] = set()  # populated async by _refresh_downloaded
-        self._checkboxes: dict[int, MDListItemTrailingCheckbox] = {}  # idx → checkbox
+        self._checkboxes: dict[int, MDListItemTrailingCheckbox] = {}  # idx to checkbox
         self._row_limit = 40
         self._row_step = 40
         self._built = 0
@@ -297,7 +297,7 @@ class ChapterListScreen(MDScreen):
 
     def _sync_checkboxes(self):
         """Sync every visible row's checkbox using the pre-built index.
-        O(n) over the checkbox dict — no widget-tree traversal required."""
+        O(n) over the checkbox dict; no widget-tree traversal required."""
         for idx, cbx in self._checkboxes.items():
             expected = idx in self._selected
             if cbx.active != expected:
@@ -365,7 +365,7 @@ class ChapterListScreen(MDScreen):
         meta = utils._read_meta(self.slug) if self.slug else {}
         if meta:
             if meta.get("tracked") and not utils._has_chapters(self.slug):
-                # Tracked-only: nothing downloaded yet -> Remove instead of Delete.
+                # Tracked-only: nothing downloaded yet, so show Remove instead of Delete.
                 rows.add_widget(
                     MDListItem(
                         MDListItemHeadlineText(

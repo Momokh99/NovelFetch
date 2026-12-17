@@ -11,7 +11,7 @@ def _ensure_kivy_window_backend():
     android_env's Kivy was compiled with USE_SDL2=0 (kivy/setupconfig.py),
     so kivy.core.window._window_sdl2 was never built and Kivy runs on the
     deprecated pygame provider. KivyMD's WindowController tries window_sdl2,
-    then window_sdl3, and raises when neither exists — which crashed the app
+    then window_sdl3, and raises when neither exists. That crashed the app
     on the first mouse move. Register a stand-in only as a last resort;
     builds that have SDL2 (Android, official wheels) never reach it.
     """
@@ -54,7 +54,7 @@ def _fix_pygame_window_resize():
     """Keep the pygame provider in sync with the real window size.
 
     WindowBase binds ``_size`` to ``trigger_create_window``, and
-    WindowPygame.create_window() re-reads ``pygame.display.Info()`` — which
+    WindowPygame.create_window() re-reads ``pygame.display.Info()``, which
     pygame never refreshes for OpenGL windows. The compositor's resize is
     therefore overwritten with the stale width/height from
     ~/.kivy/config.ini, so the app paints only that corner of the window and

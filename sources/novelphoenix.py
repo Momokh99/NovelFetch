@@ -268,7 +268,7 @@ class NovelPhoenixSource(Source):
                 )
             # Stop before probing a page past the end.  Without the range
             # select a short page is the last one; with one, the site's own
-            # page count ends the run — but only when that page looks like an
+            # page count ends the run, but only when that page looks like an
             # end (short, or a novel that fits on one page), so a select that
             # under-reports the count can never silently drop chapters.
             if total_pages is None:

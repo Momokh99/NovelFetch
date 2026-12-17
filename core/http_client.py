@@ -226,7 +226,7 @@ def _status_code(error: BaseException) -> int | None:
     """Best-effort status code from an HTTP exception.
 
     Works for ``httpx.HTTPStatusError`` and, because it reads ``.response``
-    structurally, for ``curl_cffi.requests.exceptions.HTTPError`` too — so
+    structurally, for ``curl_cffi.requests.exceptions.HTTPError`` too, so
     this module never has to import curl_cffi (which Android lacks).
     """
     response = getattr(error, "response", None)
@@ -249,14 +249,14 @@ def describe_error(error: BaseException, action: str) -> str:
         elif status == 403:
             detail = "access denied (403)"
         elif status == 429:
-            detail = "rate limited (429) — wait a moment and retry"
+            detail = "rate limited (429), wait a moment and retry"
         elif 500 <= status < 600:
-            detail = f"server error ({status}) — try again later"
+            detail = f"server error ({status}), try again later"
         else:
             detail = f"HTTP {status}"
-        return f"{action} — {detail}."
+        return f"{action}: {detail}."
     if isinstance(error, httpx.TimeoutException):
-        return f"{action} — timed out. Check your connection."
+        return f"{action}: timed out. Check your connection."
     if isinstance(error, httpx.TransportError):
-        return f"{action} — could not reach the server."
-    return f"{action} — unexpected error ({type(error).__name__})."
+        return f"{action}: could not reach the server."
+    return f"{action}: unexpected error ({type(error).__name__})."

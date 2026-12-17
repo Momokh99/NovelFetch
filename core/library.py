@@ -1,4 +1,4 @@
-"""Library persistence store — owns all file operations under novels/.
+"""Library persistence store. Owns all file operations under novels/.
 
 Every function accepts an
 optional ``base_dir`` parameter; when omitted it defaults to the process
@@ -25,7 +25,7 @@ from core.progress import LANGUAGES
 
 NOVELS_DIR = "novels"
 
-# Canonical translation suffixes — the same table the language pickers use
+# Canonical translation suffixes: the same table the language pickers use
 # (core.progress.LANGUAGES), so every file the app can write is recognised.
 LANG_CODES = frozenset(LANGUAGES.values())
 
@@ -162,7 +162,7 @@ def missing_chapters(chapters, slug, lang, base_dir=None):
 def display_title(slug, fallback, base_dir=None):
     """Clean novel title for UI display: prefer meta title, then strip
     the numeric id-prefix from slug-derived fallbacks (e.g. '136609/Ashland'
-    → 'Ashland')."""
+    becomes 'Ashland')."""
     meta_title = read_meta(slug, base_dir).get("title")
     if meta_title and not re.match(r"^\d+/", meta_title):
         return meta_title
@@ -184,8 +184,8 @@ def is_tracked(slug, base_dir=None):
 def library_entries(base_dir=None):
     """Every library novel: folders on disk plus tracked-but-deleted slugs.
 
-    Each entry: {slug, title, count, tracked} — tracked slugs whose files are
-    gone still show up so the reader can re-add/update them."""
+    Each entry: {slug, title, count, tracked}. Tracked slugs whose files are
+    gone still show up so the reader can re-add or update them."""
     novels_dir = _novels_dir(base_dir)
     entries = _scan_library(novels_dir)
     seen = {n["slug"] for n in entries}
@@ -249,7 +249,7 @@ def library_fingerprint(base_dir=None):
     novels/ tree (per-folder chapter counts + dir and meta/cover mtimes)
     and progress.json (tracked/read state).
 
-    Equal fingerprints ⇒ the on-screen library is up to date, so callers can
+    Equal fingerprints mean the on-screen library is up to date, so callers can
     skip rebuilding widget trees."""
     _, fp = library_entries_and_fingerprint(base_dir)
     return fp
@@ -321,7 +321,7 @@ def _is_translation_file(fname):
     """Return the lang code if *fname* is a translation file, else None.
 
     Codes come from ``LANG_CODES`` (derived from ``core.progress.LANGUAGES``),
-    the single source of truth shared with the language pickers — including
+    the single source of truth shared with the language pickers, including
     multi-part codes like ``zh-cn``.  "en" is deliberately not a translation:
     English-source chapters are plain chapters and must be counted by the
     library scan.

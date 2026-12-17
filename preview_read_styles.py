@@ -236,7 +236,7 @@ class PreviewApp(MDApp):
         root = MDBoxLayout(orientation="vertical")
         root.add_widget(
             MDLabel(
-                text="Read indication styles — pick your favorite",
+                text="Choose a read indication style",
                 bold=True,
                 size_hint_y=None,
                 height=dp(48),
@@ -258,7 +258,7 @@ class PreviewApp(MDApp):
         block = MDBoxLayout(orientation="vertical", adaptive_height=True, spacing=dp(4))
         block.add_widget(
             MDLabel(
-                text=f"{num}. {name} — {note}",
+                text=f"{num}. {name}: {note}",
                 theme_text_color="Secondary",
                 font_style="Caption",
                 size_hint_y=None,

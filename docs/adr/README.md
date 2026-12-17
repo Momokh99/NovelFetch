@@ -1,4 +1,4 @@
-# Architecture Decision Records
+# Architecture decision records
 
 This directory holds the project's Architecture Decision Records (ADRs) for the
 NovelFetch codebase (single-context layout).
@@ -15,7 +15,7 @@ the context, the decision, and the consequence.
 ## How to read them
 
 Before working in an area, read the ADRs that touch it. If your output would
-contradict an existing ADR, surface that explicitly — see the consumer rules in
+contradict an existing ADR, surface that explicitly. See the consumer rules in
 [`docs/agents/domain.md`](../agents/domain.md).
 
 ## How to add one

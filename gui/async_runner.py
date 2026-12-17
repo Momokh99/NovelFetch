@@ -27,8 +27,8 @@ class AsyncLoop:
         self._loop.run_forever()  # pump pending coroutines forever
 
     def start(self):
-        """Start the background loop. Safe to call multiple times —
-        creates a fresh loop+thread if the previous one died (e.g. after
+        """Start the background loop. Safe to call multiple times. It
+        creates a fresh loop and thread if the previous one died (e.g. after
         Android backgrounding kills daemon threads)."""
         if self._thread.is_alive():
             return
@@ -50,7 +50,7 @@ class AsyncLoop:
         - error:  the exception if it raised, else None
         - timeout: seconds before the coroutine is cancelled; None (default)
           means unbounded. Pass a short timeout for network one-shots so a
-          hung connection can't leave the UI busy forever — but leave long,
+          hung connection can't leave the UI busy forever, but leave long,
           user-initiated jobs (novel downloads) without one.
 
         Why deliver (result, error) instead of re-raising: the failure happened
@@ -67,7 +67,7 @@ class AsyncLoop:
                     result = fut.result()
                 except CancelledError:
                     # Cancelled by the caller (.cancel()), which owns the UI
-                    # state for that path — e.g. download_dialog._cancel().
+                    # state for that path, e.g. download_dialog._cancel().
                     # CancelledError subclasses BaseException (not Exception),
                     # so it must be handled before the generic except.
                     return

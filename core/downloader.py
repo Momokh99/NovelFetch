@@ -1,11 +1,11 @@
-"""Download orchestrator — shared by both GUI and TUI.
+"""Download orchestrator shared by both GUI and TUI.
 
 The public API is a single async function:
 
     await download(source, qualified_slug, chapters, title, ...)
 
-which returns ``(saved, failed)`` — exactly matching the signatures that
-callers currently expect.
+which returns ``(saved, failed)``, matching the signatures that
+callers expect.
 """
 
 import asyncio

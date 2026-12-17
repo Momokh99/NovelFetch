@@ -197,7 +197,7 @@ android.wakelock = True
 
 # (list) Android archs to build for
 # arm64-v8a only: modern devices, ~halves native recipe compile time. Must
-# live under [app] — buildozer reads it via config.getlist('app', 'android.archs').
+# live under [app]; buildozer reads it via config.getlist('app', 'android.archs').
 android.archs = arm64-v8a
 
 # (str) Path to a custom source file that will be used instead of the standard

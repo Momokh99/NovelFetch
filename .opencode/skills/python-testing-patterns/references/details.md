@@ -1,4 +1,4 @@
-# python-testing-patterns — detailed patterns and worked examples
+# Worked examples for python-testing-patterns
 
 ## Fundamental Patterns
 
@@ -352,7 +352,7 @@ def test_update_user_changes_name():
 
 ### Test Error Paths
 
-Always test failure cases, not just happy paths.
+Test failure cases too, not only happy paths.
 
 ```python
 def test_get_user_raises_not_found():

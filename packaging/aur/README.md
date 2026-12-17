@@ -49,8 +49,8 @@ from [extra].
 
 ### TODO
 
-- [ ] **Adding to AUR** — blocked: AUR account registration is disabled
-      upstream; packages ready to push once sign-ups reopen.
+- [ ] **Adding to AUR**: blocked because AUR account registration is disabled
+      upstream; packages are ready to push once sign-ups reopen.
 
 You need an AUR account with an SSH key registered (separate from GitHub).
 Create a repo on AUR for each package (`python-deep-translator` first, since

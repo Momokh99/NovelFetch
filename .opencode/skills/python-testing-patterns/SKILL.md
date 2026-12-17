@@ -1,11 +1,11 @@
 ---
 name: python-testing-patterns
-description: Implement comprehensive testing strategies with pytest, fixtures, mocking, and test-driven development. Use when writing Python tests, setting up test suites, or implementing testing best practices.
+description: Implement testing strategies with pytest, fixtures, mocking, and test-driven development. Use when writing Python tests, setting up test suites, or implementing testing best practices.
 ---
 
 # Python Testing Patterns
 
-Comprehensive guide to implementing robust testing strategies in Python using pytest, fixtures, mocking, parameterization, and test-driven development practices.
+Guide to implementing testing strategies in Python using pytest, fixtures, mocking, parameterization, and test-driven development practices.
 
 ## When to Use This Skill
 
@@ -39,7 +39,7 @@ Comprehensive guide to implementing robust testing strategies in Python using py
 
 - Measure what code is exercised by tests
 - Identify untested code paths
-- Aim for meaningful coverage, not just high percentages
+- Aim for meaningful coverage instead of high percentages
 
 ### 4. Test Isolation
 

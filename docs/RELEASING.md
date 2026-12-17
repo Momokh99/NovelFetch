@@ -12,8 +12,8 @@ binaries are separate artifacts built by `release.yml`.
 
 The version lives in two places and they must always agree:
 
-- `pyproject.toml` → `[project] version`
-- `buildozer.spec` → `version`
+- `pyproject.toml`: `[project] version`
+- `buildozer.spec`: `version`
 
 The tag must be `vX.Y.Z` matching both. Both PyPI and TestPyPI are **immutable**:
 the same version cannot be uploaded twice, so bump before every publish.
@@ -59,7 +59,7 @@ make bump-release VERSION=X.Y.Z
 
 PyPI versions are immutable, so rehearse an upload on TestPyPI first when the
 packaging changed. Do this **after pushing the bump commit to `main` but before
-pushing the tag** — tag pushes go straight to production PyPI and cannot be
+pushing the tag**. Tag pushes go straight to production PyPI and cannot be
 rehearsed afterwards:
 
 ```bash
@@ -67,9 +67,10 @@ git push origin main                     # bump commit only
 gh workflow run pypi-publish.yml --ref main -f repository=testpypi
 ```
 
-Or use **Actions → Publish to PyPI → Run workflow**, select `main`, and set
-**Target index** to `testpypi`. A dispatch does not move the tag; it builds and
-uploads the selected ref. Once TestPyPI looks right, push the tag:
+Or open **Actions**, select **Publish to PyPI**, and choose **Run workflow**.
+Select `main` and set **Target index** to `testpypi`. A dispatch does not move
+the tag; it builds and uploads the selected ref. Once TestPyPI looks right, push
+the tag:
 
 ```bash
 git push origin vX.Y.Z
@@ -131,11 +132,11 @@ or paste it into the workflow.
 Trusted Publishing needs matching configuration on both sides. If the repo is
 renamed or transferred, redo it:
 
-- **PyPI → Your account → Publishing** (not TestPyPI): pending publisher with
-  project `novelfetch`, owner `Momokh99`, repo `NovelFetch`, workflow
-  `pypi-publish.yml`, environment `pypi`. It converts to a normal publisher
-  after the first successful upload.
-- **TestPyPI → Your account → Publishing**: the same values with environment
-  `testpypi`.
-- **GitHub → Settings → Environments**: `pypi` (recommended: required reviewer)
-  and `testpypi`.
+- In **PyPI**, open **Your account**, then **Publishing** (not TestPyPI). Create
+  a pending publisher with project `novelfetch`, owner `Momokh99`, repo
+  `NovelFetch`, workflow `pypi-publish.yml`, and environment `pypi`. It converts
+  to a normal publisher after the first successful upload.
+- In **TestPyPI**, open **Your account**, then **Publishing**. Use the same
+  values with environment `testpypi`.
+- On **GitHub**, open **Settings**, then **Environments**, and create `pypi`
+  (recommended: required reviewer) and `testpypi`.

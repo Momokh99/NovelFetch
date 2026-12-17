@@ -3,7 +3,7 @@ description: Create tests for KivyMD components following project patterns.
 agent: build
 ---
 
-Create comprehensive tests for the specified KivyMD component. Follow these patterns:
+Create tests for the specified KivyMD component. Follow these patterns:
 
 ## Test Structure
 

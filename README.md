@@ -1,6 +1,6 @@
 # NovelFetch
 
-A terminal + mobile novel reader and downloader with a pluggable scraper architecture. Browse, search, download, translate, and read chapters offline. Ships two frontends over one shared framework: a **Textual TUI** for the terminal and a **KivyMD GUI** for desktop + Android.
+A terminal and Android novel reader and downloader. It browses, searches, downloads, and translates chapters, and keeps them for offline reading. It ships two frontends on one shared core: a Textual TUI for the terminal and a KivyMD GUI for desktop and Android.
 
 ```
      ███╗   ██╗ ██████╗ ██╗   ██╗███████╗██╗     ██████╗ ██╗███╗   ██╗
@@ -14,7 +14,7 @@ A terminal + mobile novel reader and downloader with a pluggable scraper archite
 ```
 
 <p align="center">
-  <img src="docs/images/tui-main-menu.png" alt="NovelFetch Textual TUI main menu — the active source's ASCII banner above Primary actions (Search by name, My Library) and Browse lists (Hot novels, Latest releases, Most popular, Completed novels, Browse by genre)" width="800">
+  <img src="docs/images/tui-main-menu.png" alt="NovelFetch Textual TUI main menu. The active source's ASCII banner sits above Primary actions (Search by name, My Library) and Browse lists (Hot novels, Latest releases, Most popular, Completed novels, Browse by genre)" width="800">
 </p>
 
 ![menu](https://img.shields.io/badge/built%20with-Textual-blue)
@@ -25,15 +25,15 @@ A terminal + mobile novel reader and downloader with a pluggable scraper archite
 
 ## Features
 
-- **Search** — real-time search with 750ms debounce; paginate with `n`/`p`
-- **Browse** — hot, latest, most popular, completed, and dozens of genres per source
-- **My Library** — browse locally downloaded novels, resume reading, delete
-- **Reader** — next/prev (`n`/`p`), jump to chapter (`j`), download current (`d`)
-- **Progress tracking** — auto-saves last chapter; ✓ marks read chapters
-- **Download dialog** — All, Range, or Translated; progress bar with translation warning
-- **Translation** — Google Translate (12 languages); Arabic RTL layout with shaped text
-- **EPUB export** — generate EPUB files from downloaded chapters
-- **Delete with safety** — double-press `x` to confirm deletion
+- **Search**: real-time search with 750ms debounce; paginate with `n`/`p`
+- **Browse**: hot, latest, most popular, completed, and dozens of genres per source
+- **My Library**: browse locally downloaded novels, resume reading, delete
+- **Reader**: next/prev (`n`/`p`), jump to chapter (`j`), download current (`d`)
+- **Progress tracking**: auto-saves the last chapter; a check mark marks read chapters
+- **Download dialog**: All, Range, or Translated; progress bar with translation warning
+- **Translation**: Google Translate (12 languages); Arabic RTL layout with shaped text
+- **EPUB export**: generate EPUB files from downloaded chapters
+- **Safe delete**: double-press `x` to confirm deletion
 
 Key bindings in the reader:
 
@@ -51,12 +51,12 @@ Key bindings in the reader:
 
 ## Two frontends, one core
 
-- `main.py` — entry-point dispatcher: TUI on desktop, GUI on Android (`ANDROID_ARGUMENT`).
-- `tui/` — **Textual TUI**: `main.py` (app), `main_menu.py`, `browse.py`, `reader.py`, `library.py`, `download.py`, `source_picker.py`, `shared.py`, `utils.py`, `novelfetch.tcss`.
-- `gui/` — **KivyMD GUI** (desktop + Android): `main.py`, `screens/` (`main_screen`, `home_tab`, `search_tab`, `update`, `history`, `settings_tab`, `novel_list`, `chapter_list`, `reader`, `download_picker`, `download_dialog`, `source_picker`, `topbar`, `theme`, `app_settings`), `kv/` layout files, `data/` (icon, bundled Arabic font).
-- `core/` — shared framework: `progress.py`, `translation.py`, `epub.py`, `downloader.py`, `http_client.py`, `library.py`, `utils.py` (source dispatch), `paths.py` (data-dir resolution for frozen/AppImage/Android).
-- `sources/` — pluggable `Source` interface (`base.py`) and a `REGISTRY` of scrapers.
-- `novels/` — downloaded chapters, per-novel `meta.json` / `cover.*`, `progress.json`, `tracking.json`.
+- `main.py`: entry-point dispatcher; launches the TUI on desktop and the GUI on Android (`ANDROID_ARGUMENT`).
+- `tui/`: **Textual TUI** with `main.py` (app), `main_menu.py`, `browse.py`, `reader.py`, `library.py`, `download.py`, `source_picker.py`, `shared.py`, `utils.py`, and `novelfetch.tcss`.
+- `gui/`: **KivyMD GUI** for desktop and Android, with `main.py`, `screens/` (`main_screen`, `home_tab`, `search_tab`, `update`, `history`, `settings_tab`, `novel_list`, `chapter_list`, `reader`, `download_picker`, `download_dialog`, `source_picker`, `topbar`, `theme`, `app_settings`), `kv/` layout files, and `data/` (icon, bundled Arabic font).
+- `core/`: shared framework with `progress.py`, `translation.py`, `epub.py`, `downloader.py`, `http_client.py`, `library.py`, `utils.py` (source dispatch), and `paths.py` (data-directory resolution for frozen builds, AppImage, and Android).
+- `sources/`: the pluggable `Source` interface (`base.py`) and a `REGISTRY` of scrapers.
+- `novels/`: downloaded chapters, per-novel `meta.json` and `cover.*`, `progress.json`, and `tracking.json`.
 
 ## Pluggable sources
 
@@ -64,13 +64,13 @@ The `Source` abstraction (`sources/base.py:1`) defines browsing, search, chapter
 
 | Source | Browse lists | Genres | Notes |
 |--------|-------------|--------|-------|
-| **NovelFire** | 9 | 47 | Throttled paging (`PAGE_DELAY = 0.4`) — novelfire.net returns 429 on burst paging |
+| **NovelFire** | 9 | 47 | Throttled paging (`PAGE_DELAY = 0.4`); novelfire.net returns 429 on burst paging |
 | **NovelPhoenix** | 9 | 55 | Condensed 79-column ASCII banner so it doesn't wrap |
 | **RoyalRoad** | 8 (hot, popular, latest, newest, completed, rising stars, ongoing, more) | 13 | AJAX-free chapter table |
 | **ScribbleHub** | 4 (hot, latest, popular, completed) | 25 | Cloudflare-aware; lazy `curl_cffi` with httpx fallback (p4a-safe) |
 | **WuxiaSpot** | 7 | 48 | AJAX pagination (`fy.php`); search marked unreliable |
 
-New sources implement the same interface and register a key — no frontend changes needed.
+New sources implement the same interface and register a key. No frontend changes are needed.
 
 ---
 
@@ -129,7 +129,7 @@ novelfetch
 
 The TUI is the primary frontend, so its dependencies (`textual`, `curl_cffi`) are
 installed by default and `pip install novelfetch` works out of the box. The KivyMD
-GUI is opt-in because it pulls in Kivy — use the `[gui]` extra for the desktop
+GUI is opt-in because it pulls in Kivy; use the `[gui]` extra for the desktop
 frontend, or the APK for Android.
 
 User data (novels, reading progress, settings) lives in `~/.novelfetch`, or
@@ -137,7 +137,7 @@ User data (novels, reading progress, settings) lives in `~/.novelfetch`, or
 removed by `pip uninstall`.
 
 **Troubleshooting `novelfetch-gui`:** the GUI is not installed by default.
-`novelfetch-gui` prints an install hint when Kivy is missing — install
+`novelfetch-gui` prints an install hint when Kivy is missing. Install
 `"novelfetch[gui]"`. On Arch Linux with Python 3.14 there is no Kivy wheel, so
 install `python-kivy`/`python-pygame` and create the venv with
 `--system-site-packages` (see `gui/requirements.txt`).
@@ -173,13 +173,13 @@ Dependencies are split across `pyproject.toml` optional groups:
 
 ---
 
-## How It Works
+## How it works
 
 **Architecture:**
 
-The package layout is described once, in [Two frontends, one core](#two-frontends-one-core) above — `main.py` dispatches to either `tui/` or `gui/`, both of which sit on `core/` and `sources/`.
+The package layout is described once, in [Two frontends, one core](#two-frontends-one-core) above. `main.py` dispatches to either `tui/` or `gui/`, and both sit on `core/` and `sources/`.
 
-The GUI is the richer frontend: a 5-tab `MDNavigationBar` (Home / Search / Updates / History / Settings) plus per-novel browse flow. Settings persist to `app_settings.json`; update checks reconcile against `update_results.json`. Downloads run concurrently (`core/downloader.py` caps at 4) with a live progress bar.
+The GUI has five tabs in an `MDNavigationBar` (Home, Search, Updates, History, Settings) and a per-novel browse flow. Settings persist to `app_settings.json`; update checks reconcile against `update_results.json`. Downloads run concurrently (`core/downloader.py` caps at 4) with a live progress bar.
 
 ---
 
@@ -214,13 +214,13 @@ make android-deploy   # deploy to connected device
 - [x] PyPI distribution (TUI by default, GUI via the `[gui]` extra)
 - [ ] Better text formatting (italics, line breaks, spacing)
 - [ ] Search filters (genre, status, rating)
-- [ ] Adding to AUR — blocked: AUR account registration disabled upstream; packages ready to push once sign-ups reopen
+- [ ] Adding to AUR, blocked because AUR account registration is disabled upstream; packages are ready to push once sign-ups reopen
 
 ---
 
 ## Development
 
-### Quick Start
+### Quick start
 
 ```bash
 # One-time setup
@@ -234,7 +234,7 @@ make lint               # Check code quality
 make format             # Auto-format code
 ```
 
-### Available Commands
+### Available commands
 
 | Command | Description |
 |---------|-------------|
@@ -259,7 +259,7 @@ make format             # Auto-format code
 See [docs/RELEASING.md](docs/RELEASING.md) for the version bump, tag, and PyPI
 publish runbook.
 
-### Development Tools
+### Development tools
 
 - **Linting**: Ruff locally via `make lint`; CI keeps a flake8 syntax/undefined-name gate
 - **Type Checking**: Mypy + Pyright

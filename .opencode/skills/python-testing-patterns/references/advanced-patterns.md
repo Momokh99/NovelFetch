@@ -1,4 +1,4 @@
-# Python Testing Patterns — Advanced Reference
+# Python testing patterns advanced reference
 
 Advanced testing patterns including async code, monkeypatching, temporary files, conftest setup, property-based testing, database testing, CI/CD integration, and configuration.
 

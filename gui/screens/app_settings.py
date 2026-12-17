@@ -21,8 +21,8 @@ _DEFAULTS = {
 # In-memory cache: avoids reading app_settings.json from disk on every
 # row card (which would be O(n) reads for n library novels).
 _cached_settings: dict | None = None
-_cache_mtime: float = 0.0  # file mtime (epoch) — detects on-disk changes
-_cache_loaded_at: float = 0.0  # monotonic time of last read — drives TTL
+_cache_mtime: float = 0.0  # file mtime (epoch); detects on-disk changes
+_cache_loaded_at: float = 0.0  # monotonic time of last read; drives TTL
 _CACHE_TTL = 2.0  # seconds
 
 

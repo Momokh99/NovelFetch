@@ -336,9 +336,9 @@ class DownloadProgressScreen(Screen):
             if ok:
                 saved += 1
             bar.progress = saved
-            status.update(f"({i}/{total}) — {saved} saved")
+            status.update(f"({i}/{total}) {saved} saved")
 
-        status.update(f"Done — {saved}/{total} saved.")
+        status.update(f"Done: {saved}/{total} saved.")
         self._done = True
         self.notify(f"Downloaded {saved}/{total} chapters.", timeout=3)
 

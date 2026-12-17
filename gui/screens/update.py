@@ -274,7 +274,7 @@ class UpdateTab(MDScreen):
         self.info_label.text = "Checking for updates…"
 
         async def coro():
-            # Check every novel concurrently (bounded) — the fetch_chapters
+            # Check every novel concurrently (bounded). The fetch_chapters
             # round-trips no longer add up serially for a large library.
             entries = list(_library_entries())
             sem = asyncio.Semaphore(DOWNLOAD_CONCURRENCY)

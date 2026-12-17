@@ -5,7 +5,7 @@ description: Python type safety with type hints, generics, protocols, and strict
 
 # Python Type Safety
 
-Leverage Python's type system to catch errors at static analysis time. Type annotations serve as enforced documentation that tooling validates automatically.
+Use Python's type system to catch errors during static analysis. Type annotations are enforced documentation that tooling validates automatically.
 
 ## When to Use This Skill
 

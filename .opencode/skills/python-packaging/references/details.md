@@ -1,4 +1,4 @@
-# python-packaging — detailed patterns and worked examples
+# Worked examples for python-packaging
 
 ## Complete pyproject.toml Examples
 

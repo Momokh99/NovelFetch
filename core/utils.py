@@ -35,7 +35,7 @@ async def _get_chapters(
     """Chapter list for a novel.
 
     When the source can build a chapter URL from a number alone, the list is
-    answered from the total the site prints on one cheap page — a novel with
+    answered from the total the site prints on one cheap page. A novel with
     two thousand chapters costs that single request instead of paging through
     every page of its table of contents.  Passing *fresh* forces the source's
     own list instead: the update check compares against it, so it also

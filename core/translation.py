@@ -69,8 +69,8 @@ def _safe_translate(translator, chunk, retries=_RETRIES):
             out = translator.translate(chunk)
             if out and not _ERROR_PAGE_RE.match(str(out)):
                 return out
-            last = out  # e.g. 'Error 500 (Server Error)!!1...' — retry
-        except Exception as exc:  # noqa: BLE001 — provider errors are expected
+            last = out  # e.g. 'Error 500 (Server Error)!!1...'; retry
+        except Exception as exc:  # noqa: BLE001; provider errors are expected
             last = exc
         if attempt < retries - 1:
             time.sleep(0.8 * (attempt + 1))

@@ -110,8 +110,8 @@ def _greedy_wrap(widths, space_w, avail):
 def _wrap_rtl_lines(reshaped_text, measure, space_w, avail):
     """Split reshaped logical text into lines that fit `avail` px.
 
-    measure(word) -> px width.  Returns a list of logical-order lines
-    (bidi-flipping is done by the caller, per line).
+    measure(word) returns the width in pixels.  The result is a list of
+    logical-order lines (bidi-flipping is done by the caller, per line).
     """
     out = []
     for para in reshaped_text.split("\n"):
@@ -224,7 +224,7 @@ class ReaderScreen(MDScreen):
     def _swap_offline(self):
         """Swap between translated and English local files."""
         if self._offline_lang:
-            # Currently showing translated → swap to English
+            # Currently showing translated; swap to English
             try:
                 with open(self._offline_en_path, encoding="utf-8") as f:
                     content = f.read()
@@ -239,7 +239,7 @@ class ReaderScreen(MDScreen):
                 )
                 self._notify("Could not read English copy.")
         else:
-            # Currently showing English → swap to translated
+            # Currently showing English; swap to translated
             try:
                 with open(self._offline_tr_path, encoding="utf-8") as f:
                     content = f.read()
@@ -310,7 +310,7 @@ class ReaderScreen(MDScreen):
         self._offline_en_path = en_path if en_path and os.path.exists(en_path) else ""
         self._offline_tr_path = tr_path if tr_path and os.path.exists(tr_path) else ""
 
-        # Priority: translated → English → network
+        # Priority: translated, then English, then network
         if self._offline_tr_path:
             try:
                 with open(self._offline_tr_path, encoding="utf-8") as f:

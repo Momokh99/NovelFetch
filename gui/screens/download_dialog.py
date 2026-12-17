@@ -11,7 +11,7 @@ from gui.screens.utils import _snack
 class DownloadProgressScreen(MDScreen):
     """Downloads a set of chapters with a live progress bar, then pops back.
 
-    Started via goto("download_progress", ...) — goto() hands data to load().
+    Started via goto("download_progress", ...). goto() hands data to load().
     progress_cb runs on the async loop thread, so every update hops back to
     the Kivy thread via Clock.schedule_once before touching widgets.
 
@@ -58,7 +58,7 @@ class DownloadProgressScreen(MDScreen):
         self.title_label.text = self._title
         self.progress_bar.max = max(len(self.chapters), 1)
         self.progress_bar.value = 0
-        self.status_label.text = f"0/{len(self.chapters)} — 0 saved"
+        self.status_label.text = f"0/{len(self.chapters)}, 0 saved"
         self._done = False
         self._future = None
         self.cancel_btn.opacity = 1
@@ -91,13 +91,13 @@ class DownloadProgressScreen(MDScreen):
         self._future = async_loop.run(coro(), self._on_done)
 
     def _on_progress(self, done, saved):
-        # Runs on the async loop thread — hop to Kivy thread before UI updates.
+        # Runs on the async loop thread; hop to Kivy thread before UI updates.
         Clock.schedule_once(lambda dt: self._set_progress(done, saved))
 
     def _set_progress(self, done, saved):
         self.progress_bar.value = min(done, self.progress_bar.max)
         extra = " (translated)" if self._translate else ""
-        self.status_label.text = f"{done}/{len(self.chapters)} — {saved} saved{extra}"
+        self.status_label.text = f"{done}/{len(self.chapters)}, {saved} saved{extra}"
 
     def _on_done(self, result, error):
         if self.manager.current != "download_progress":
@@ -112,7 +112,7 @@ class DownloadProgressScreen(MDScreen):
                 # Partial failure: failures used to be invisible whenever
                 # anything succeeded, so a chapter that never landed looked
                 # like a completed download.
-                self._notify(f"Saved {saved} of {saved + failed} — {failed} failed.")
+                self._notify(f"Saved {saved} of {saved + failed}, {failed} failed.")
             elif saved:
                 self._notify(f"Saved {saved} chapters to library.")
             elif failed:

@@ -2,10 +2,10 @@
 
 ## Context
 
-The project already produced a wheel and an sdist — `release.yml` built them and
-attached them to the GitHub Release, and the AUR `PKGBUILD` installed them — but
-there was no path to PyPI. Publishing was not just a matter of adding an upload
-step, because several things blocked it outright:
+The project already produced a wheel and an sdist. `release.yml` built them and
+attached them to the GitHub Release, and the AUR `PKGBUILD` installed them, but
+there was no path to PyPI. Adding an upload step was not enough because several
+things blocked publishing outright:
 
 - `pyproject.toml` declared `requires-python = ">=3.9"` while the `sources/`
   modules use PEP 604 unions (`str | None`) in annotations that are evaluated at
@@ -21,9 +21,9 @@ A separate question was which frontend to ship. `pyproject.toml` exposed the TUI
 behind a `tui` extra, so `pip install novelfetch` produced a TUI that crashed on
 `import textual`, while `pip install "novelfetch[gui]"` was the only way to get a
 working terminal app. The GUI ships separately as an APK and an AppImage, so the
-TUI is the natural PyPI entry point — but the KivyMD desktop GUI is perfectly
-installable from a wheel, and dropping it would remove a capability rather than
-trim a package.
+TUI is the natural PyPI entry point. The KivyMD desktop GUI is also installable
+from a wheel, and dropping it would remove a capability rather than trim a
+package.
 
 ## Decision
 
@@ -35,7 +35,7 @@ Ship **one distribution**, TUI-first, published with **Trusted Publishing**.
 - The KivyMD GUI stays a `gui` extra, so `pip install "novelfetch[gui]"` still
   installs Kivy and gives a working desktop GUI. The `gui` package, its `.kv`
   files, fonts, icon, and the `novelfetch-gui` console script all remain in the
-  wheel — nothing about the release pipeline changed as a result.
+  wheel. Nothing about the release pipeline changed.
 - `requires-python = ">=3.10"`, and the license moved to PEP 639
   (`license = "MIT"` + `license-files`, with `setuptools>=77.0.3`).
 - A dedicated `.github/workflows/pypi-publish.yml` builds and publishes the
@@ -57,11 +57,11 @@ means a source silently stops working rather than the install staying small.
 - **One wheel serves every consumer.** Android (buildozer `source.dir = .`), the
   Windows binaries, the AppImage, the AUR package, and PyPI all build from the same
   tree, so there is no second distribution to keep in sync.
-- **The install exposes generic top-level module names** — `core`, `tui`, `gui`,
-  `sources` land in `site-packages` and can collide with unrelated packages. The
-  PyPI project name was still free when this was written, so restructuring under a
-  `novelfetch/` namespace remained available; it was declined as import churn
-  across ~156 sites for a packaging preference.
+- **The install exposes generic top-level module names**: `core`, `tui`, `gui`,
+  and `sources` land in `site-packages` and can collide with unrelated packages.
+  The PyPI project name was still free when this was written, so restructuring
+  under a `novelfetch/` namespace was still possible. It was declined because it
+  meant import churn across ~156 sites for a packaging preference.
 - **A default `pip install` is heavier than before** (~13 MB more, for
   `curl_cffi`), and the Windows release job installs `.` rather than `.[tui]`.
 - **TestPyPI-then-PyPI is two steps per release.** Deliberate: it is the cheapest

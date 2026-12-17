@@ -23,7 +23,7 @@ def open_source_picker():
     """Modal list of every source from the shared REGISTRY.
 
     A function, not a class: the dialog is transient UI. HomeTab only needs
-    'open it' — everything else lives here, keeping HomeTab small.
+    to open it. Everything else lives here, keeping HomeTab small.
     """
     app = MDApp.get_running_app()
     # Capture the dialog in a local container so rapid double-taps cannot
@@ -41,7 +41,7 @@ def open_source_picker():
 
     def on_dismiss(*_args):
         # Release the module ref so the dismissed dialog (and its widget
-        # tree) can be GC'd — but only if a newer dialog hasn't replaced it.
+        # tree) can be GC'd, but only if a newer dialog hasn't replaced it.
         global _dialog
         if _dialog is _ref[0]:
             _dialog = None

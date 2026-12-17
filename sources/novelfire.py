@@ -136,7 +136,7 @@ class NovelFireSource(Source):
 
     async def read_chapter(self, url: str) -> list[str] | None:
         # novelfire intermittently answers a chapter page with a JS
-        # "Loading..." shell — HTTP 200 but no #content — when requests come
+        # "Loading..." shell: HTTP 200 but no #content, when requests come
         # in bursts.  One retry clears it in practice; a genuinely missing
         # chapter still falls through to None.
         for attempt in range(2):
@@ -239,7 +239,7 @@ class NovelFireSource(Source):
                 )
             # Stop before probing a page past the end.  Without a pagination
             # bar a short page is the last one; with one, the site's own page
-            # count ends the run — but only when that page looks like an end
+            # count ends the run, but only when that page looks like an end
             # (short, or a novel that fits on one page), so a bar that
             # under-reports the count can never silently drop chapters.
             if total_pages is None:

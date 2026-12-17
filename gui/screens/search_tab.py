@@ -46,7 +46,7 @@ class SearchTab(MDScreen):
         self.clear_btn.disabled = True
 
         # current_source is set in App.on_start(), AFTER build(). A zero-delay
-        # Clock callback fires on the first frame — after on_start has run.
+        # Clock callback fires on the first frame, after on_start has run.
         Clock.schedule_once(lambda dt: self.refresh_source(), 0)
 
     def _on_scroll_y(self, scroll_y):

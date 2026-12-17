@@ -28,7 +28,7 @@ from core.library import (
 )
 from core.progress import LANGUAGES, PROGRESS_FILE
 
-# _get_chapters is used here; _get_source is re-exported on purpose —
+# _get_chapters is used here; _get_source is re-exported on purpose.
 # chapter_list/history/novel_list call utils._get_source.  noqa stops
 # ruff's F401 autofix from dropping the re-export.
 from core.utils import _get_chapters, _get_source  # noqa: F401
@@ -244,7 +244,7 @@ def _missing_chapters(chapters, slug, lang):
 def _display_title(slug, fallback):
     """Clean novel title for UI display: prefer meta title, then strip
     the numeric id-prefix from slug-derived fallbacks (e.g. '136609/Ashland'
-    → 'Ashland')."""
+    becomes 'Ashland')."""
     meta_title = _read_meta(slug).get("title")
     if meta_title and not _DIGIT_PREFIX_RE.match(meta_title):
         return meta_title
@@ -319,10 +319,10 @@ def _library_fingerprint():
     novels/ tree (per-folder chapter counts + dir and meta/cover mtimes)
     and progress.json (tracked/read state).
 
-    Equal fingerprints ⇒ the on-screen library is up to date, so callers can
+    Equal fingerprints mean the on-screen library is up to date, so callers can
     skip rebuilding widget trees. Reuses _scan_library()'s (recursive) walk
-    so novels whose slug contains a '/' — e.g. royalroad's "id/title" slugs,
-    which nest two directories deep — are covered too."""
+    so novels whose slug contains a '/' (e.g. royalroad's "id/title" slugs,
+    which nest two directories deep) are covered too."""
     _, fp = _library_entries_and_fingerprint()
     return fp
 
@@ -657,7 +657,7 @@ async def _download_novel(
 
     When *translate* is True, each chapter is fetched via source.read_chapter,
     translated with _translate_text(text, lang), and saved as
-    {safe_title}_{lang}.txt — the plain English file is skipped so the
+    {safe_title}_{lang}.txt. The plain English file is skipped so the
     translation is the only local copy.
 
     Returns (saved, failed): 'failed' counts chapters that could not be
@@ -766,14 +766,14 @@ def _open_chapters_for(novel, source, set_loading=None, fallback=None):
     async def coro():
         cover = novel.get("cover", "") or ""
         if not cover:
-            # The cover is decoration — never let it fail the chapter fetch.
+            # The cover is decoration; never let it fail the chapter fetch.
             try:
                 cover = await source.cover_url(novel["slug"])
             except Exception:
                 cover = ""
         # Deliberately unguarded.  async_loop.run hands the exception to
         # on_done as `error`, the only place where `fallback` and
-        # describe_error() are both visible — swallowing it here is what
+        # describe_error() are both visible. Swallowing it here is what
         # turned every failure into a bogus "No chapters found."
         chapters = await _get_chapters(source, novel["slug"])
         return chapters, cover

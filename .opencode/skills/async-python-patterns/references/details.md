@@ -1,4 +1,4 @@
-# async-python-patterns — detailed worked examples
+# Worked examples for async-python-patterns
 
 ## Advanced Patterns
 
