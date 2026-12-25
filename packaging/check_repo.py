@@ -14,10 +14,14 @@ Checks:
   ``make <target>`` targets that no longer exist, package extras that are not
   declared in ``pyproject.toml``, references to the retired test suite, and
   pyright execution environments whose root directory is gone.
+* Direct ``curl_cffi`` imports outside ``core/http_client.py``. Sources that
+  import it themselves duplicate the Cloudflare-aware session, retry, and
+  fallback logic instead of sharing ``BrowserSession`` / ``fetch_text``.
 """
 
 from __future__ import annotations
 
+import ast
 import io
 import re
 import sys
@@ -71,6 +75,7 @@ _RETIRED_TEST_PATTERNS = (
     re.compile(r"\bmake\s+test(?:-[A-Za-z0-9_-]+)?\b"),
 )
 _PYRIGHT_ROOT = re.compile(r'"root"\s*:\s*"([^"]+)"')
+_CURL_CFFI_OWNER = Path("core/http_client.py")
 
 
 def _python_files() -> list[Path]:
@@ -110,6 +115,31 @@ def check_noqa_directives() -> list[str]:
                 errors.append(
                     f"{rel}:{token.start[0]}: malformed '# noqa' directive; "
                     "put a space or a comma before any explanatory note"
+                )
+    return errors
+
+
+def check_transport_centralization() -> list[str]:
+    """Only core/http_client.py may import curl_cffi directly."""
+    errors: list[str] = []
+    for path in _python_files():
+        rel = path.relative_to(ROOT)
+        if rel == _CURL_CFFI_OWNER:
+            continue
+        try:
+            tree = ast.parse(path.read_text(errors="replace"), filename=str(rel))
+        except SyntaxError:
+            continue
+        for node in ast.walk(tree):
+            modules: list[str] = []
+            if isinstance(node, ast.Import):
+                modules = [alias.name for alias in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                modules = [node.module]
+            if any(m == "curl_cffi" or m.startswith("curl_cffi.") for m in modules):
+                errors.append(
+                    f"{rel}:{node.lineno}: imports curl_cffi directly; use "
+                    "core.http_client.BrowserSession/fetch_text instead"
                 )
     return errors
 
@@ -218,7 +248,11 @@ def check_stale_references() -> list[str]:
 
 
 def main() -> int:
-    errors = check_noqa_directives() + check_stale_references()
+    errors = (
+        check_noqa_directives()
+        + check_transport_centralization()
+        + check_stale_references()
+    )
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1

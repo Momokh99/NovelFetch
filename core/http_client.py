@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import asyncio
 import ssl
+import threading
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from functools import lru_cache
@@ -289,9 +290,65 @@ def _curl_cffi_requests() -> Any:
     return requests
 
 
-def _is_challenge(response: _Response) -> bool:
-    return (
-        response.status_code in _BLOCKED_STATUSES or _CHALLENGE_MARKER in response.text
+class BrowserSession:
+    """Thread-safe persistent curl_cffi session with an optional None fallback.
+
+    Returns ``None`` when curl_cffi is unavailable (e.g. Android), letting the
+    caller fall back to httpx. Keeping the session in one place lets sources
+    reuse Cloudflare clearance cookies without importing curl_cffi themselves.
+    """
+
+    def __init__(
+        self, *, impersonate: str = _DEFAULT_IMPERSONATE, timeout: float = 30.0
+    ):
+        self._impersonate = impersonate
+        self._timeout = timeout
+        self._lock = threading.Lock()
+        self._session: Any = None
+
+    def _get_session(self) -> Any:
+        requests = _curl_cffi_requests()
+        if requests is None:
+            return None
+        with self._lock:
+            if self._session is None:
+                self._session = requests.Session(impersonate=self._impersonate)
+            return self._session
+
+    async def get(
+        self,
+        url: str,
+        *,
+        params: dict[str, Any] | None = None,
+        headers: dict[str, str] | None = None,
+    ) -> _Response | None:
+        session = self._get_session()
+        if session is None:
+            return None
+
+        def call() -> _Response:
+            with self._lock:
+                return cast(
+                    _Response,
+                    session.get(
+                        url,
+                        params=params,
+                        headers=headers,
+                        timeout=self._timeout,
+                    ),
+                )
+
+        return await asyncio.to_thread(call)
+
+
+def _is_challenge(
+    response: _Response,
+    *,
+    statuses: frozenset[int] = _BLOCKED_STATUSES,
+    markers: tuple[str, ...] = (_CHALLENGE_MARKER,),
+) -> bool:
+    return response.status_code in statuses or any(
+        marker in response.text for marker in markers
     )
 
 
@@ -303,6 +360,11 @@ async def fetch_text(
     headers: dict[str, str] | None = None,
     impersonate: str | None = _DEFAULT_IMPERSONATE,
     timeout: float = 30.0,
+    session: BrowserSession | None = None,
+    challenge_statuses: frozenset[int] = _BLOCKED_STATUSES,
+    challenge_markers: tuple[str, ...] = (_CHALLENGE_MARKER,),
+    challenge_attempts: int = 1,
+    challenge_delays: tuple[float, ...] = (),
 ) -> FetchResult:
     """GET *url* with curl_cffi browser impersonation when available.
 
@@ -312,10 +374,24 @@ async def fetch_text(
     which is returned immediately with ``blocked=True`` instead of raising
     (retrying a rate-limit or challenge only deepens it); every other
     non-2xx status raises.
-    """
-    curl_requests = _curl_cffi_requests() if impersonate else None
 
-    async def request() -> _Response:
+    *session* supplies a shared persistent curl_cffi session; if curl_cffi is
+    unavailable it falls back to *client*.  *challenge_attempts* and
+    *challenge_delays* retry challenges before reporting ``blocked=True``.
+    """
+
+    async def request_once() -> _Response:
+        if session is not None:
+            response = await session.get(url, params=params, headers=headers)
+            if response is not None:
+                return response
+            return await client.get(
+                url,
+                params=params,
+                headers=headers,
+                timeout=timeout,
+            )
+        curl_requests = _curl_cffi_requests() if impersonate else None
         if curl_requests is None:
             return await client.get(
                 url,
@@ -335,10 +411,27 @@ async def fetch_text(
         )
         return cast(_Response, response)
 
-    response = await _request_with_retry(
-        request, should_retry=lambda r: not _is_challenge(r)
-    )
-    blocked = _is_challenge(response)
+    def is_challenge(response: _Response) -> bool:
+        return _is_challenge(
+            response,
+            statuses=challenge_statuses,
+            markers=challenge_markers,
+        )
+
+    response: _Response | None = None
+    attempts = max(1, challenge_attempts)
+    for attempt in range(attempts):
+        response = await _request_with_retry(
+            request_once, should_retry=lambda r: not is_challenge(r)
+        )
+        if not is_challenge(response) or attempt == attempts - 1:
+            break
+        if challenge_delays:
+            delay = challenge_delays[min(attempt, len(challenge_delays) - 1)]
+            await _sleep(delay)
+
+    assert response is not None
+    blocked = is_challenge(response)
     if not blocked:
         response.raise_for_status()
     return FetchResult(text=response.text, blocked=blocked)
