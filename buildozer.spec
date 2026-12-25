@@ -70,7 +70,9 @@ version = 2.0.9
 # it adds libxml2 + libxslt to the APK and the p4a recipe builds an old sdist.
 # core.http_client probes for lxml at import time and falls back to the
 # pure-Python html.parser, so the app works either way.
-requirements = python3,kivy==2.3.1,kivymd==2.0.0,materialyoucolor>=3.0.3,materialshapes>=0.3,pillow,asynckivy,asyncgui,httpx,beautifulsoup4,typing_extensions,deep-translator,ebooklib==0.20,requests,idna,anyio,sniffio,certifi,charset-normalizer,arabic-reshaper,python-bidi
+# Keep this list in sync with packaging/android_runtime_deps.json; make lint
+# runs packaging/check_android_deps.py and fails on missing runtime deps.
+requirements = python3,kivy==2.3.1,kivymd==2.0.0,materialyoucolor>=3.0.3,materialshapes>=0.3,pillow,asynckivy,asyncgui,httpx,httpcore,h11,beautifulsoup4,soupsieve,typing_extensions,deep-translator,ebooklib==0.20,requests,urllib3,idna,anyio,sniffio,certifi,charset-normalizer,docutils,pygments,kivy-garden,filetype,arabic-reshaper,python-bidi
 
 # (str) Custom source folders for requirements
 # (Sets custom source for any requirements with recipes)

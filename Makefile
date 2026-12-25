@@ -54,6 +54,7 @@ setup-android:  ## Create android_env with system Kivy and GUI/UI test tools
 lint:  ## Run Ruff, repo checks, mypy, and Pyright
 	$(RUFF) check .
 	$(PYTHON) packaging/check_repo.py
+	$(PYTHON) packaging/check_android_deps.py
 	$(MYPY) gui/ sources/ --ignore-missing-imports
 	$(PYRIGHT)
 
