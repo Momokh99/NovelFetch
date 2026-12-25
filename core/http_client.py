@@ -10,16 +10,19 @@ Every module that needs an HTTP client should call ``get_client()`` (or
 ``get_client_with_headers()`` for per-source custom headers) instead of
 creating its own ``httpx.AsyncClient``.
 
-This module also owns the two helpers every source shares: HTML parsing
-(``parse_html``/``fetch_soup``) and user-facing error wording
-(``describe_error``).
+This module also owns the helpers every source shares: HTML parsing
+(``parse_html``/``fetch_soup``), browser-impersonated transport fallback
+(``fetch_text``), and user-facing error wording (``describe_error``).
 """
 
 from __future__ import annotations
 
 import asyncio
 import ssl
-from typing import Any
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
+from functools import lru_cache
+from typing import Any, Protocol, TypeVar, cast
 
 import httpx
 from bs4 import BeautifulSoup
@@ -161,7 +164,23 @@ async def _sleep(seconds: float) -> None:
     await asyncio.sleep(seconds)
 
 
-def _retry_delay(response: httpx.Response, attempt: int) -> float:
+class _Response(Protocol):
+    @property
+    def status_code(self) -> int: ...
+
+    @property
+    def text(self) -> str: ...
+
+    @property
+    def headers(self) -> Any: ...
+
+    def raise_for_status(self) -> Any: ...
+
+
+_ResponseT = TypeVar("_ResponseT", bound=_Response)
+
+
+def _retry_delay(response: _Response, attempt: int) -> float:
     """Seconds to wait before retrying *response* on attempt *attempt*.
 
     A sane server-supplied ``Retry-After`` wins; anything larger is clamped to
@@ -178,6 +197,30 @@ def _retry_delay(response: httpx.Response, attempt: int) -> float:
     return _RETRY_BACKOFF[index] if index < len(_RETRY_BACKOFF) else _RETRY_BACKOFF[-1]
 
 
+async def _request_with_retry(
+    request: Callable[[], Awaitable[_ResponseT]],
+    *,
+    should_retry: Callable[[_ResponseT], bool] | None = None,
+) -> _ResponseT:
+    """Invoke *request*, retrying transient statuses with backoff.
+
+    Returns the final response without raising on its status so callers can
+    decide whether a non-2xx response is a challenge or an error.  A caller
+    that treats some transient statuses as terminal (e.g. a 429 anti-bot
+    challenge) can pass *should_retry* to stop immediately instead of
+    repeatedly hitting the same block.
+    """
+    response = await request()
+    for attempt in range(1, _MAX_ATTEMPTS):
+        if response.status_code not in _RETRY_STATUSES:
+            break
+        if should_retry is not None and not should_retry(response):
+            break
+        await _sleep(_retry_delay(response, attempt))
+        response = await request()
+    return response
+
+
 async def _get_with_retry(
     client: httpx.AsyncClient,
     url: str,
@@ -190,12 +233,9 @@ async def _get_with_retry(
     Raises via ``response.raise_for_status()`` for whatever is still non-2xx
     once the attempts are spent.
     """
-    response = await client.get(url, params=params, headers=headers)
-    for attempt in range(1, _MAX_ATTEMPTS):
-        if response.status_code not in _RETRY_STATUSES:
-            break
-        await _sleep(_retry_delay(response, attempt))
-        response = await client.get(url, params=params, headers=headers)
+    response = await _request_with_retry(
+        lambda: client.get(url, params=params, headers=headers)
+    )
     response.raise_for_status()
     return response
 
@@ -218,6 +258,93 @@ async def fetch_soup(
 
 
 # --------------------------------------------------------------------------
+# Cloudflare-aware transport
+# --------------------------------------------------------------------------
+
+_BLOCKED_STATUSES = frozenset({403, 429})
+_CHALLENGE_MARKER = "Just a moment"
+_DEFAULT_IMPERSONATE = "chrome120"
+
+
+@dataclass(frozen=True)
+class FetchResult:
+    """Decoded response body plus anti-bot challenge detection."""
+
+    text: str
+    blocked: bool
+
+
+@lru_cache(maxsize=1)
+def _curl_cffi_requests() -> Any:
+    """Return ``curl_cffi.requests``, or ``None`` when it cannot be imported.
+
+    curl_cffi is a compiled extension that python-for-android cannot
+    cross-build reliably, so importing it lazily lets Android fall back to
+    httpx instead of failing at import time.
+    """
+    try:
+        from curl_cffi import requests
+    except (ImportError, OSError):
+        return None
+    return requests
+
+
+def _is_challenge(response: _Response) -> bool:
+    return (
+        response.status_code in _BLOCKED_STATUSES or _CHALLENGE_MARKER in response.text
+    )
+
+
+async def fetch_text(
+    client: httpx.AsyncClient,
+    url: str,
+    *,
+    params: dict[str, Any] | None = None,
+    headers: dict[str, str] | None = None,
+    impersonate: str | None = _DEFAULT_IMPERSONATE,
+    timeout: float = 30.0,
+) -> FetchResult:
+    """GET *url* with curl_cffi browser impersonation when available.
+
+    Falls back to *client* when *impersonate* is ``None`` or curl_cffi is
+    unavailable (e.g. Android).  Transient statuses are retried with the same
+    backoff policy as ``fetch_soup``, except a blocked/challenge response,
+    which is returned immediately with ``blocked=True`` instead of raising
+    (retrying a rate-limit or challenge only deepens it); every other
+    non-2xx status raises.
+    """
+    curl_requests = _curl_cffi_requests() if impersonate else None
+
+    async def request() -> _Response:
+        if curl_requests is None:
+            return await client.get(
+                url,
+                params=params,
+                headers=headers,
+                timeout=timeout,
+            )
+        curl_get = cast(Any, curl_requests).get
+        response = await asyncio.to_thread(
+            lambda: curl_get(
+                url,
+                params=params,
+                headers=headers,
+                impersonate=impersonate,
+                timeout=timeout,
+            )
+        )
+        return cast(_Response, response)
+
+    response = await _request_with_retry(
+        request, should_retry=lambda r: not _is_challenge(r)
+    )
+    blocked = _is_challenge(response)
+    if not blocked:
+        response.raise_for_status()
+    return FetchResult(text=response.text, blocked=blocked)
+
+
+# --------------------------------------------------------------------------
 # User-facing error wording
 # --------------------------------------------------------------------------
 
@@ -226,8 +353,9 @@ def _status_code(error: BaseException) -> int | None:
     """Best-effort status code from an HTTP exception.
 
     Works for ``httpx.HTTPStatusError`` and, because it reads ``.response``
-    structurally, for ``curl_cffi.requests.exceptions.HTTPError`` too, so
-    this module never has to import curl_cffi (which Android lacks).
+    structurally, for ``curl_cffi.requests.exceptions.HTTPError`` too.
+    curl_cffi is imported lazily elsewhere in this module so Android can fall
+    back to httpx.
     """
     response = getattr(error, "response", None)
     code = getattr(response, "status_code", None)

@@ -54,7 +54,7 @@ version = 2.0.9
 
 # (list) Application requirements
 # curl_cffi is deliberately omitted: it is a compiled extension with no p4a
-# recipe; sources/scriblehub.py imports it lazily and falls back to httpx.
+# recipe; core/http_client.py imports it lazily and falls back to httpx.
 # KivyMD 2.0.0 imports materialyoucolor at theming.py module load (via
 # kivymd.app -> MDApp), so it must be bundled or the app crashes at startup
 # with "No module named 'materialyoucolor'". Also pull in the rest of KivyMD's

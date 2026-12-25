@@ -162,7 +162,7 @@ class UpdateTab(MDScreen):
                 async with sem:
                     slug = entry["slug"]
                     source = _get_source(slug)
-                    if source is None or getattr(source, "blocked", False):
+                    if source is None or source.blocked:
                         return (0, 1)
                     try:
                         cover = await _save_cover(source, slug)
@@ -286,7 +286,7 @@ class UpdateTab(MDScreen):
                 async with sem:
                     slug = n["slug"]
                     source = _get_source(slug)
-                    if source is None or getattr(source, "blocked", False):
+                    if source is None or source.blocked:
                         return None
                     raw = slug.split(":", 1)[-1] if ":" in slug else slug
                     try:

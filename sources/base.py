@@ -18,6 +18,12 @@ def chapter_count_from_text(text: str) -> int:
 class Source(ABC):
     search_supported: bool = True
     BASE_URL: str = ""  # override in each concrete source
+    _blocked: bool = False
+
+    @property
+    def blocked(self) -> bool:
+        """True once the source has been stopped by anti-bot protection."""
+        return self._blocked
 
     @property
     @abstractmethod

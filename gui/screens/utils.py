@@ -790,7 +790,7 @@ def _open_chapters_for(novel, source, set_loading=None, fallback=None):
         if not chapters:
             if error is not None:
                 _snack(describe_error(error, "Failed to fetch chapters"))
-            elif getattr(source, "blocked", False):
+            elif source.blocked:
                 _snack(f"{source.label} is blocked by anti-bot protection.")
             else:
                 _snack("No chapters found.")

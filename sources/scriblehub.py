@@ -1,9 +1,8 @@
-import asyncio
 import urllib.parse
 
 from bs4 import BeautifulSoup
 
-from core.http_client import get_client_with_headers, parse_html
+from core.http_client import fetch_text, get_client_with_headers, parse_html
 from sources.base import Source
 
 _MAX_SEARCH_PAGES = 50  # ScribbleHub gives no total-page count in HTML
@@ -11,77 +10,12 @@ _MAX_SEARCH_PAGES = 50  # ScribbleHub gives no total-page count in HTML
 
 class ScribbleHubSource(Source):
     BASE_URL = "https://www.scribblehub.com"
-    _headers = {
-        "Referer": "https://www.scribblehub.com/",
-    }
 
     def __init__(self):
-        self._blocked: bool = False
-        # Lazily-created, reused across calls (only when curl_cffi is
-        # unavailable) so the fallback path keeps one pooled/keep-alive
-        # connection instead of paying a fresh TCP+TLS handshake, plus a
-        # thread-pool hop, on every single request.
-        self._httpx_client = None
-
-    @property
-    def blocked(self) -> bool:
-        return self._blocked
-
-    def _get_httpx_client(self):
-        if self._httpx_client is None:
-            self._httpx_client = get_client_with_headers(ScribbleHubSource._headers)
-        return self._httpx_client
-
-    async def _fetch(
-        self,
-        url: str,
-        data: dict | None = None,
-        params: dict | None = None,
-        headers: dict[str, str] | None = None,
-    ):
-        merged_headers = dict(ScribbleHubSource._headers)
-        if headers:
-            merged_headers.update(headers)
-        # curl_cffi is a compiled AAPI extension that python-for-android cannot
-        # cross-build reliably. Import lazily so the module (and the whole app)
-        # still imports when it is unavailable; requests fall back to plain
-        # http for a source that is Cloudflare-blocked anyway.
-        try:
-            from curl_cffi import requests as curl_requests
-        except (ImportError, OSError):
-            client = self._get_httpx_client()
-            if data:
-                resp = await client.post(
-                    url, data=data, params=params, headers=merged_headers
-                )
-            else:
-                resp = await client.get(url, params=params, headers=merged_headers)
-            if resp.status_code in (403, 429) or "Just a moment" in resp.text:
-                self._blocked = True
-            return resp
-
-        if data:
-            response = await asyncio.to_thread(
-                lambda: curl_requests.post(
-                    url,
-                    data=data,
-                    params=params,
-                    impersonate="chrome120",
-                    headers=merged_headers,
-                )
-            )
-        else:
-            response = await asyncio.to_thread(
-                lambda: curl_requests.get(
-                    url,
-                    params=params,
-                    impersonate="chrome120",
-                    headers=merged_headers,
-                )
-            )
-        if response.status_code in (403, 429) or "Just a moment" in response.text:
-            self._blocked = True
-        return response
+        self._headers = {"Referer": "https://www.scribblehub.com/"}
+        # Reused across calls so the httpx fallback keeps one pooled/keep-alive
+        # connection instead of paying a fresh TCP+TLS handshake per request.
+        self._client = get_client_with_headers(self._headers)
 
     @property
     def name(self) -> str:
@@ -140,17 +74,23 @@ class ScribbleHubSource(Source):
             "tragedy": "Tragedy",
         }
 
-    async def fetch_url(self, url: str, params: dict | None = None) -> BeautifulSoup:
-        response = await self._fetch(url, params=params)
-        # _fetch flags Cloudflare (403/429) on self._blocked before returning.
-        # Raising on those would take the callers' `error is not None` branch
-        # ahead of their `blocked` branch, hiding the "blocked by anti-bot
-        # protection" message behind a generic connection warning, so a
-        # flagged 403/429 is returned as-is while every other status raises.
-        blocked = self._blocked and response.status_code in (403, 429)
-        if not blocked:
-            response.raise_for_status()
-        return await parse_html(response.text)
+    async def fetch_url(
+        self,
+        url: str,
+        params: dict | None = None,
+        *,
+        headers: dict[str, str] | None = None,
+    ) -> BeautifulSoup:
+        merged_headers = {**self._headers, **(headers or {})}
+        result = await fetch_text(
+            self._client,
+            url,
+            params=params,
+            headers=merged_headers,
+        )
+        if result.blocked:
+            self._blocked = True
+        return await parse_html(result.text)
 
     def parse_slug(self, url: str) -> str | None:
         o = urllib.parse.urlparse(url)
@@ -198,7 +138,9 @@ class ScribbleHubSource(Source):
         novels = self.extract_novel_rows(soup)
         total_pages = _MAX_SEARCH_PAGES
         if not novels:
-            total_pages = max(1, page - 1)  # empty page means we went past the last real page
+            total_pages = max(
+                1, page - 1
+            )  # empty page means we went past the last real page
         return novels, total_pages
 
     async def read_chapter(self, url: str) -> list[str] | None:
@@ -231,13 +173,9 @@ class ScribbleHubSource(Source):
         # cookie and reloading, which asks the server for the full table of
         # contents in one response.  (The old admin-ajax.php endpoint is now
         # blocked by Cloudflare's WAF, and ?toc=N is blocked too.)
-        response = await self._fetch(url, headers={"Cookie": "toc_show=9999"})
-        blocked = self._blocked and response.status_code in (403, 429)
-        if not blocked:
-            response.raise_for_status()
-        chapter_soup = await parse_html(response.text)
+        soup = await self.fetch_url(url, headers={"Cookie": "toc_show=9999"})
         chapters = []
-        links = chapter_soup.select(".toc_ol a.toc_a")
+        links = soup.select(".toc_ol a.toc_a")
         for i, a in enumerate(reversed(links), 1):
             href = str(a.get("href", ""))
             href = self._absolutize(href)

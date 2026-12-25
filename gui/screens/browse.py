@@ -133,7 +133,7 @@ class BrowseSection(MDBoxLayout):
         source = MDApp.get_running_app().current_source
         if error is not None:
             self._notify(describe_error(error, "Failed to fetch novels"))
-        elif getattr(source, "blocked", False):
+        elif source is not None and source.blocked:
             self._notify(f"{source.label} is blocked by anti-bot protection.")
         elif not novels:
             self._notify("No novels found.")

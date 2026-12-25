@@ -137,7 +137,7 @@ class SearchTab(MDScreen):
         self.search_field.disabled = False
         self.search_progress.opacity = 0
         source = MDApp.get_running_app().current_source
-        blocked = getattr(source, "blocked", False)
+        blocked = source is not None and source.blocked
         if error is not None:
             self._clear_results()
             utils._snack(describe_error(error, "Search failed"))

@@ -812,7 +812,7 @@ class HomeTab(MDScreen):
             self._goto_reader(slug, title, chapters, last)
             return
         source = _get_source(slug)
-        if source is None or getattr(source, "blocked", False):
+        if source is None or source.blocked:
             self._open_library_novel(slug, title, cover)
             return
         raw = slug.split(":", 1)[-1] if ":" in slug else slug
@@ -1375,7 +1375,7 @@ class HomeTab(MDScreen):
             async def one(slug):
                 async with sem:
                     source = _get_source(slug)
-                    if source is None or getattr(source, "blocked", False):
+                    if source is None or source.blocked:
                         return None
                     raw = slug.split(":", 1)[-1] if ":" in slug else slug
                     try:

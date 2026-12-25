@@ -30,7 +30,7 @@ dependencies = [
     "deep-translator>=1.11.0",
     "EbookLib>=0.20",
     "textual>=8.0.0",
-    # ~13 MB wheel, imported lazily by sources/scriblehub.py with an httpx
+    # ~13 MB wheel, imported lazily by core/http_client.py with an httpx
     # fallback. Mandatory here so ScribbleHub works out of the box rather than
     # silently degrading to a Cloudflare-blocked source.
     "curl_cffi>=0.15.0",
