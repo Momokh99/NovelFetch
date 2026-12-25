@@ -1,21 +1,40 @@
 import asyncio
+import contextlib
+import threading
 import urllib.parse
+from typing import Any
 
 from bs4 import BeautifulSoup
 
 from core.http_client import fetch_soup, get_client, parse_html
 from sources.base import Source
 
+# curl_cffi is a compiled extension that python-for-android cannot bundle;
+# importing it lazily lets the rest of the app still import when it is absent.
+curl_requests: Any = None
+with contextlib.suppress(ImportError, OSError):
+    from curl_cffi import requests as curl_requests
+
+_CHALLENGE_MARKERS = ("Just a moment", "cf-chl")
+
 
 class RoyalRoadSource(Source):
     BASE_URL = "https://www.royalroad.com"
     _headers = {
         "Referer": "https://www.royalroad.com/",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
     }
+    _CHALLENGE_ATTEMPTS = 3
+    _CHALLENGE_RETRY_DELAYS = (0.7, 1.5)
 
     def __init__(self):
         self._client = get_client()
         self._blocked: bool = False
+        # Reuse one curl_cffi session so Cloudflare's clearance cookie sticks
+        # across requests; a fresh connection gets challenged far more often.
+        self._curl_session = None
+        self._curl_session_lock = threading.Lock()
 
     @property
     def blocked(self) -> bool:
@@ -45,11 +64,11 @@ class RoyalRoadSource(Source):
             "hot": "https://www.royalroad.com/fictions/best-rated",
             "latest": "https://www.royalroad.com/fictions/latest-updates",
             "popular": "https://www.royalroad.com/fictions/trending",
-            "popular_this_week": "https://www.royalroad.com/fictions/popular-this-week",
-            "newest": "https://www.royalroad.com/fictions/newest-fictions",
+            "popular_this_week": "https://www.royalroad.com/fictions/weekly-popular",
+            "newest": "https://www.royalroad.com/fictions/new",
             "completed": "https://www.royalroad.com/fictions/complete",
             "rising_stars": "https://www.royalroad.com/fictions/rising-stars",
-            "ongoing": "https://www.royalroad.com/fictions/ongoing",
+            "ongoing": "https://www.royalroad.com/fictions/active-popular",
         }
 
     @property
@@ -70,28 +89,53 @@ class RoyalRoadSource(Source):
             "gamelit": "GameLit",
         }
 
-    async def fetch_url(self, url: str, params: dict | None = None) -> BeautifulSoup:
-        # RoyalRoad sits behind Cloudflare's browser challenge, which rejects
-        # plain httpx requests with a 403 "Just a moment..." page.  Use
-        # curl_cffi's browser impersonation when it is available (desktop),
-        # and fall back to httpx elsewhere (e.g. Android, where the compiled
-        # curl_cffi extension is not bundled).
-        try:
-            from curl_cffi import requests as curl_requests
-        except (ImportError, OSError):
-            return await fetch_soup(self._client, url, params=params)
+    def _get_curl_session(self):
+        with self._curl_session_lock:
+            if self._curl_session is None:
+                self._curl_session = curl_requests.Session(impersonate="chrome131")
+            return self._curl_session
 
-        response = await asyncio.to_thread(
-            lambda: curl_requests.get(
+    def _curl_get(self, url: str, params: dict | None):
+        session = self._get_curl_session()
+        with self._curl_session_lock:
+            return session.get(
                 url,
                 params=params,
-                impersonate="chrome120",
+                timeout=30,
                 headers=RoyalRoadSource._headers,
             )
-        )
-        if response.status_code in (403, 429) or "Just a moment" in response.text:
+
+    @staticmethod
+    def _is_challenge(response) -> bool:
+        if response.status_code in (403, 429, 503):
+            return True
+        text = response.text
+        return any(marker in text for marker in _CHALLENGE_MARKERS)
+
+    async def fetch_url(self, url: str, params: dict | None = None) -> BeautifulSoup:
+        # RoyalRoad sits behind Cloudflare's browser challenge, which rejects
+        # plain httpx requests with a 403 "Just a moment..." page.  Use a
+        # persistent curl_cffi browser-impersonating session when it is
+        # available (desktop), and fall back to httpx elsewhere (e.g. Android,
+        # where the compiled curl_cffi extension is not bundled).
+        if curl_requests is None:
+            return await fetch_soup(self._client, url, params=params)
+
+        response = None
+        for attempt in range(self._CHALLENGE_ATTEMPTS):
+            response = await asyncio.to_thread(self._curl_get, url, params)
+            if not self._is_challenge(response):
+                break
+            if attempt < self._CHALLENGE_ATTEMPTS - 1:
+                await asyncio.sleep(self._CHALLENGE_RETRY_DELAYS[attempt])
+
+        assert response is not None
+        if self._is_challenge(response):
             self._blocked = True
             return await parse_html(response.text)
+        # A successful fetch clears any earlier transient block so the source
+        # does not stay marked blocked for the rest of the session.
+        self._blocked = False
         response.raise_for_status()
         return await parse_html(response.text)
 

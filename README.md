@@ -64,9 +64,9 @@ The `Source` abstraction (`sources/base.py:1`) defines browsing, search, chapter
 
 | Source | Browse lists | Genres | Notes |
 |--------|-------------|--------|-------|
-| **NovelFire** | 9 | 47 | Throttled paging (`PAGE_DELAY = 0.4`); novelfire.net returns 429 on burst paging |
+| **NovelFire** | 9 | 55 | Compatibility alias backed by novelphoenix.com (same slugs); old `/book/` URLs are rewritten |
 | **NovelPhoenix** | 9 | 55 | Condensed 79-column ASCII banner so it doesn't wrap |
-| **RoyalRoad** | 8 (hot, popular, latest, newest, completed, rising stars, ongoing, more) | 13 | AJAX-free chapter table |
+| **RoyalRoad** | 8 (hot, popular, latest, newest, completed, rising stars, ongoing, popular this week) | 13 | Persistent curl_cffi session with challenge retry (httpx fallback on Android); AJAX-free chapter table |
 | **ScribbleHub** | 4 (hot, latest, popular, completed) | 25 | Cloudflare-aware; lazy `curl_cffi` with httpx fallback (p4a-safe) |
 | **WuxiaSpot** | 7 | 48 | AJAX pagination (`fy.php`); search marked unreliable |
 
