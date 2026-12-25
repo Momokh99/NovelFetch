@@ -43,11 +43,10 @@ This is the NovelFetch project - a dual-platform novel reader with:
 - Bridge to Kivy Clock for UI updates
 - Handle async errors gracefully
 
-### Testing Patterns
-- Test pure logic functions first
-- Mock Kivy components with unittest.mock
-- Test UI state management
-- Test error handling and edge cases
+### Verification
+- The repo ships without an automated suite (ADR 0003)
+- Import-check shared logic, then exercise UI changes in the live app
+- Source changes need a live-site verification transcript in the commit body, not fixtures
 
 ## Response Approach
 
@@ -55,7 +54,7 @@ This is the NovelFetch project - a dual-platform novel reader with:
 2. **Check existing patterns**: Look at similar code in the project
 3. **Follow KivyMD 2.0**: Use modern widget patterns
 4. **Consider Android**: Platform-specific requirements
-5. **Test thoroughly**: Unit tests + UI logic tests
+5. **Verify live**: import-check, then run the app and check the affected screens; source changes need a live transcript
 6. **Document clearly**: Explain patterns and decisions
 
 ## Example Interactions

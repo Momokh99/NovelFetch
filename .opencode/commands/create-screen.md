@@ -80,7 +80,7 @@ class {ScreenName}Screen(MDScreen):
 - Use KivyMD 2.0 patterns (MDListItem, not OneLineListItem)
 - Follow theme system from gui/screens/theme.py
 - Use adaptive_height where appropriate
-- Proper async integration if network calls needed
-- Add tests in tests/ directory
+- Async integration if network calls needed
+- Verify live in the running app (see ADR 0003: the repo ships without an automated suite)
 
 Screen name: $ARGUMENTS

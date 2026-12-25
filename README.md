@@ -261,7 +261,7 @@ publish runbook.
 
 ### Development tools
 
-- **Linting**: Ruff locally via `make lint`; CI keeps a flake8 syntax/undefined-name gate
+- **Linting**: Ruff, mypy, Pyright, repo checks, and format check all run through `make lint` / `make format-check`; CI runs the same two targets
 - **Type Checking**: Mypy + Pyright
 - **Pre-commit**: Auto-format on commit
 
