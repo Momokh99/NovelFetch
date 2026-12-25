@@ -20,7 +20,8 @@
     "dist",
     "myenv",
     "android_env",
-    "p4a-recipes"
+    "p4a-recipes",
+    "preview_read_styles.py"
   ],
   "extraPaths": [
     ".",

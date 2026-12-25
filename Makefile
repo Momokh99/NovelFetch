@@ -6,6 +6,13 @@
 # Override on the command line when the interpreter on PATH is not the one
 # carrying Kivy (e.g. `make setup-android PYTHON=/usr/bin/python3.14`).
 PYTHON ?= python3
+# Tool paths: use the repo's myenv when it exists (local development), else the
+# tools installed on PATH (CI runs the same make targets from a plain venv).
+TOOLBIN := $(if $(wildcard myenv/bin/ruff),./myenv/bin/,)
+RUFF ?= $(TOOLBIN)ruff
+MYPY ?= $(TOOLBIN)mypy
+PYRIGHT ?= $(TOOLBIN)pyright
+
 .PHONY: help setup setup-tui setup-android lint lint-fix format format-check run-tui run-kivy bump-release pkg pkg-publish
 
 help:  ## Display this help
@@ -44,21 +51,22 @@ setup-android:  ## Create android_env with system Kivy and GUI/UI test tools
 
 ##@ ────────────────────── Linting & Formatting
 
-lint:  ## Run Ruff, mypy, and Pyright using myenv
-	./myenv/bin/ruff check .
-	./myenv/bin/mypy gui/ sources/ --ignore-missing-imports
-	./myenv/bin/pyright
+lint:  ## Run Ruff, repo checks, mypy, and Pyright
+	$(RUFF) check .
+	$(PYTHON) packaging/check_repo.py
+	$(MYPY) gui/ sources/ --ignore-missing-imports
+	$(PYRIGHT)
 
 lint-fix:  ## Auto-fix lint issues
-	./myenv/bin/ruff check --fix .
+	$(RUFF) check --fix .
 
 format:  ## Format code (ruff format + import sorting)
-	./myenv/bin/ruff format .
-	./myenv/bin/ruff check --fix --select I .
+	$(RUFF) format .
+	$(RUFF) check --fix --select I .
 
 format-check:  ## Check formatting without modifying
-	./myenv/bin/ruff format --check .
-	./myenv/bin/ruff check --select I . --diff
+	$(RUFF) format --check .
+	$(RUFF) check --select I . --diff
 
 ##@ ────────────────────── Desktop Development
 

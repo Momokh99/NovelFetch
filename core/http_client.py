@@ -30,7 +30,7 @@ from bs4 import BeautifulSoup
 
 def _is_android() -> bool:
     try:
-        from kivy.utils import platform
+        from kivy.utils import platform  # pyright: ignore[reportMissingImports]
 
         return bool(platform == "android")
     except Exception:

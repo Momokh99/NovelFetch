@@ -8,7 +8,7 @@ from kivymd.uix.navigationbar import (
     MDNavigationItemLabel,
 )
 
-import gui.screens.topbar  # noqa: F401; registers TopBar in the Factory for KV
+import gui.screens.topbar  # noqa: F401  (registers TopBar in the Factory for KV)
 from core.progress import progress
 from gui.screens.chapter_list import ChapterListScreen
 from gui.screens.download_dialog import DownloadProgressScreen

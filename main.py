@@ -67,7 +67,9 @@ def _fix_pygame_window_resize():
     except ImportError:
         return False
     try:
-        from kivy.core.window.window_pygame import WindowPygame
+        from kivy.core.window.window_pygame import (  # pyright: ignore[reportMissingImports]
+            WindowPygame,
+        )
     except ImportError:
         return False
 
